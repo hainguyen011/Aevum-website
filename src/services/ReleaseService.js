@@ -210,13 +210,13 @@ export const LOCAL_FALLBACK_DOWNLOADS = {
   windows: {
     version: 'v2.0.0-beta.5',
     name: 'Aevum-OS-Setup-2.0.0-beta.5.exe',
-    url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-Setup-2.0.0-beta.5.exe',
+    url: `${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/assets/701500001/download`,
     options: [
       {
         id: 'win-x64',
         label: 'Windows x64 (.exe)',
         sublabel: 'Bản 64-bit phổ biến',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-Setup-2.0.0-beta.5.exe',
+        url: `${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/assets/701500001/download`,
         name: 'Aevum-OS-Setup-2.0.0-beta.5.exe'
       }
     ]
@@ -224,20 +224,20 @@ export const LOCAL_FALLBACK_DOWNLOADS = {
   mac: {
     version: 'v2.0.0-beta.5',
     name: 'Aevum-OS-2.0.0-beta.5-mac-arm64.dmg',
-    url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-2.0.0-beta.5-mac-arm64.dmg',
+    url: `${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/assets/701500002/download`,
     options: [
       {
         id: 'mac-arm64-dmg',
         label: 'macOS Apple Silicon (.dmg)',
         sublabel: 'M1 / M2 / M3 / M4 (Khuyên dùng)',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-2.0.0-beta.5-mac-arm64.dmg',
+        url: `${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/assets/701500002/download`,
         name: 'Aevum-OS-2.0.0-beta.5-mac-arm64.dmg'
       },
       {
         id: 'mac-x64-dmg',
         label: 'macOS Intel (.dmg)',
         sublabel: 'Chip Intel Core x86_64',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-2.0.0-beta.5-mac-x64.dmg',
+        url: `${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/assets/701500003/download`,
         name: 'Aevum-OS-2.0.0-beta.5-mac-x64.dmg'
       }
     ]
@@ -299,7 +299,27 @@ export const ReleaseService = {
           }
         }
 
-        // 2. Fallback to GitHub Releases API (e.g., local Vite dev server without Vercel API runtime)
+        // 2. Fallback to Aevum Cloud Release Gateway (supports private repo via server GITHUB_TOKEN)
+        if (!data && typeof fetch === 'function') {
+          try {
+            const reqHeaders = { Accept: 'application/json' };
+            if (includeDev && accessToken) {
+              reqHeaders['Authorization'] = `Bearer ${accessToken}`;
+            }
+            const cloudEndpoint = `${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/catalog${includeDev ? '?includeDev=true' : ''}`;
+            const cloudRes = await fetch(cloudEndpoint, { headers: reqHeaders });
+            if (cloudRes.ok) {
+              const cloudJson = await cloudRes.json();
+              if (Array.isArray(cloudJson?.data) && cloudJson.data.length > 0) {
+                data = cloudJson.data;
+              }
+            }
+          } catch (_) {
+            // Fall through to direct GitHub API
+          }
+        }
+
+        // 3. Last-resort fallback to GitHub Releases API (public repo only)
         if (!data) {
           const token = import.meta.env.VITE_GITHUB_TOKEN;
           const headers = {
@@ -372,6 +392,62 @@ export const ReleaseService = {
     }
 
     return fetchPromise;
+  },
+
+  /**
+   * Resolve a pre-signed download URL for protected (dev) or private-repo assets
+   * using the authenticated user's Bearer token in headers (never in URL query).
+   */
+  async resolveAuthorizedDownloadUrl(rawUrl, options = {}) {
+    if (!rawUrl) return rawUrl;
+    const isDev = Boolean(options?.isDev);
+    if (!isDev) return rawUrl;
+
+    let accessToken = options?.accessToken || null;
+    if (!accessToken) {
+      try {
+        const { supabase } = await import('./supabaseClient.js');
+        const { data: { session } } = await supabase.auth.getSession();
+        accessToken = session?.access_token || null;
+      } catch (_) {}
+    }
+
+    if (!accessToken) {
+      throw new Error('Yêu cầu đăng nhập tài khoản Developer để tải bản Dev Test.');
+    }
+
+    let urlEndpoint = null;
+    if (rawUrl.includes('/api/download')) {
+      urlEndpoint = rawUrl.includes('?') ? `${rawUrl}&mode=json` : `${rawUrl}?mode=json`;
+    } else if (rawUrl.includes('/api/v1/releases/assets/') && rawUrl.endsWith('/download')) {
+      urlEndpoint = rawUrl.replace(/\/download$/, '/url');
+    }
+
+    if (!urlEndpoint) return rawUrl;
+
+    const res = await fetch(urlEndpoint, {
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${accessToken}`
+      }
+    });
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json?.data?.url) {
+      throw new Error(json?.error || `Không đủ quyền tải bản Dev Test (HTTP ${res.status}).`);
+    }
+    return json.data.url;
+  },
+
+  async triggerAuthorizedDownload(rawUrl, filename, options = {}) {
+    const resolvedUrl = await this.resolveAuthorizedDownloadUrl(rawUrl, options);
+    if (!resolvedUrl || typeof document === 'undefined') return;
+    const link = document.createElement('a');
+    link.href = resolvedUrl;
+    if (filename) link.download = filename;
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   },
 
   /**

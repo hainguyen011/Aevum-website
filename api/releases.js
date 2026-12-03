@@ -166,68 +166,14 @@ Bản phát hành đột phá với động cơ Hermes tự hành đa tác tử,
   }
 ];
 
-import { isDevBuildRelease } from '../src/utils/releaseAccess.js';
-
-/**
- * Verify caller's dev-channel eligibility against Aevum Cloud (authoritative DB role check).
- * Returns true ONLY for `dev`, `developer`, or `admin` accounts.
- */
-async function verifyDevChannelAccess(authHeader) {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
-
-  const cloudBase = (process.env.AEVUM_CLOUD_URL || process.env.VITE_AEVUM_CLOUD_URL || 'https://api.aevum.ai.vn').replace(/\/+$/, '');
-  try {
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
-    const res = await fetch(`${cloudBase}/api/v1/releases/dev-access`, {
-      headers: {
-        Authorization: authHeader,
-        Accept: 'application/json'
-      },
-      signal: ctrl?.signal
-    });
-    if (timer) clearTimeout(timer);
-    if (res.ok) {
-      const json = await res.json();
-      if (json?.data?.allowed === true) return true;
-      if (json?.data && json.data.allowed === false) return false;
-    }
-  } catch {
-    // Fallback to direct Supabase verification below if Cloud is unreachable
-  }
-
-  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
-  if (!supabaseUrl || !supabaseAnonKey) return false;
-
-  try {
-    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
-      headers: {
-        Authorization: authHeader,
-        apikey: supabaseAnonKey
-      }
-    });
-    if (!userRes.ok) return false;
-    const userData = await userRes.json();
-    const userId = userData?.id;
-    if (!userId) return false;
-
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || supabaseAnonKey;
-    const profRes = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role,is_admin`, {
-      headers: {
-        Authorization: `Bearer ${serviceKey}`,
-        apikey: serviceKey
-      }
-    });
-    if (!profRes.ok) return false;
-    const profiles = await profRes.json();
-    const profile = Array.isArray(profiles) ? profiles[0] : null;
-    const role = String(profile?.role || '').toLowerCase();
-    return role === 'dev' || role === 'developer' || role === 'admin' || profile?.is_admin === true;
-  } catch {
-    return false;
-  }
-}
+import {
+  fetchGitHubReleasesWithToken,
+  getCloudApiBase,
+  getServerGitHubToken,
+  isDevBuildRelease,
+  rewriteReleaseAssets,
+  verifyDevChannelAccess
+} from './_releaseProxy.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -240,8 +186,8 @@ export default async function handler(req, res) {
 
   const query = req.query || {};
   const wantsDev = query.includeDev === 'true' || query.includeDev === '1' || query.channel === 'dev';
-  const authHeader = req.headers?.authorization || req.headers?.Authorization || '';
-  const allowDev = wantsDev ? await verifyDevChannelAccess(String(authHeader)) : false;
+  const authHeader = String(req.headers?.authorization || req.headers?.Authorization || '');
+  const allowDev = wantsDev ? await verifyDevChannelAccess(authHeader) : false;
 
   // Never CDN-cache responses that include dev builds or authenticated requests
   if (wantsDev || authHeader) {
@@ -252,38 +198,56 @@ export default async function handler(req, res) {
   }
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
-  const sanitizeList = (list) => {
+  const sanitizeList = (list, useLocalDownloadProxy = true) => {
     if (!Array.isArray(list)) return [];
-    return allowDev ? list : list.filter((rel) => !isDevBuildRelease(rel));
+    const filtered = allowDev ? list : list.filter((rel) => !isDevBuildRelease(rel));
+    return rewriteReleaseAssets(filtered, useLocalDownloadProxy);
   };
 
-  try {
-    const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.VITE_GITHUB_TOKEN;
-    const headers = {
-      'Accept': 'application/vnd.github+json',
-      'User-Agent': 'Aevum-Cloud-Edge-Proxy'
-    };
+  const token = getServerGitHubToken();
 
-    if (token && token !== 'your_read_only_token_here' && !token.startsWith('github_pat_your')) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    const githubRes = await fetch('https://api.github.com/repos/hainguyen011/aevum-os-releases/releases', {
-      headers
-    });
-
-    if (githubRes.ok) {
-      const data = await githubRes.json();
+  // 1. If GITHUB_TOKEN is configured on Vercel, read directly from GitHub (works for private repo)
+  if (token) {
+    try {
+      const data = await fetchGitHubReleasesWithToken(token);
       if (Array.isArray(data) && data.length > 0) {
-        return res.status(200).json(sanitizeList(data));
+        return res.status(200).json(sanitizeList(data, true));
+      }
+    } catch (err) {
+      console.error('[api/releases] Direct GitHub fetch with token failed:', err?.message || err);
+    }
+  }
+
+  // 2. Otherwise delegate to Aevum Cloud Release Gateway (which holds GITHUB_TOKEN for private repo)
+  try {
+    const cloudBase = getCloudApiBase();
+    const cloudEndpoint = `${cloudBase}/api/v1/releases/catalog${allowDev ? '?includeDev=true' : ''}`;
+    const cloudRes = await fetch(cloudEndpoint, {
+      headers: {
+        Accept: 'application/json',
+        ...(allowDev && authHeader ? { Authorization: authHeader } : {})
+      }
+    });
+    if (cloudRes.ok) {
+      const cloudJson = await cloudRes.json();
+      if (Array.isArray(cloudJson?.data) && cloudJson.data.length > 0) {
+        return res.status(200).json(sanitizeList(cloudJson.data, false));
       }
     }
-
-    console.warn(`[api/releases] GitHub API returned status ${githubRes.status}. Serving fallback dataset.`);
-    return res.status(200).json(sanitizeList(FALLBACK_RELEASES));
-  } catch (err) {
-    console.error('[api/releases] Upstream fetch error:', err);
-    return res.status(200).json(sanitizeList(FALLBACK_RELEASES));
+  } catch (cloudErr) {
+    console.warn('[api/releases] Cloud gateway unavailable, trying unauthenticated GitHub fallback:', cloudErr?.message || cloudErr);
   }
+
+  // 3. Legacy unauthenticated GitHub fallback (if repo is still public)
+  try {
+    const data = await fetchGitHubReleasesWithToken('');
+    if (Array.isArray(data) && data.length > 0) {
+      return res.status(200).json(sanitizeList(data, true));
+    }
+  } catch (err) {
+    console.warn('[api/releases] Unauthenticated GitHub fallback failed. Serving fallback dataset:', err?.message || err);
+  }
+
+  return res.status(200).json(sanitizeList(FALLBACK_RELEASES, false));
 }
 

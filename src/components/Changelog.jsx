@@ -289,6 +289,19 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
     return rawReleases;
   }, [rawReleases, activeTab, isDevUser]);
 
+  const handleReleaseDownloadClick = async (e, url, filename, releaseObj) => {
+    const isDev = isDevBuildRelease(releaseObj);
+    if (!isDev) return; // Public downloads work directly via <a href>
+    e.preventDefault();
+    if (!isDevUser) return;
+    try {
+      await ReleaseService.triggerAuthorizedDownload(url, filename, { isDev: true });
+    } catch (err) {
+      console.error('[Changelog] Dev download error:', err);
+      alert(err?.message || (isVi ? 'Không thể tải bản Dev Test. Vui lòng kiểm tra quyền tài khoản Dev.' : 'Failed to download Dev Test build.'));
+    }
+  };
+
   // Handle Admin Dev Build Approval
   const handleToggleApproval = async (release) => {
     if (!isAdmin || !release) return;
@@ -629,6 +642,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                   <a
                     key="win-btn"
                     href={actions.windows.url}
+                    onClick={(e) => handleReleaseDownloadClick(e, actions.windows.url, actions.windows.name, release)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-200 text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-black font-semibold text-xs transition-colors cursor-pointer shadow-sm select-none"
                     title={actions.windows.name}
                   >
@@ -649,6 +663,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                       {/* Direct Download Trigger */}
                       <a
                         href={actions.mac.primaryUrl}
+                        onClick={(e) => handleReleaseDownloadClick(e, actions.mac.primaryUrl, actions.mac.primaryName, release)}
                         className={`inline-flex items-center gap-1.5 py-1.5 cursor-pointer ${hasMultipleOptions ? 'pl-3.5 pr-2' : 'px-3.5'}`}
                         title={actions.mac.primaryName}
                       >
@@ -692,7 +707,10 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                             <a
                               key={opt.id}
                               href={opt.url}
-                              onClick={() => setOpenMacMenuId(null)}
+                              onClick={(e) => {
+                                setOpenMacMenuId(null);
+                                handleReleaseDownloadClick(e, opt.url, opt.name, release);
+                              }}
                               className="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-white/10 [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors flex items-center justify-between text-white [html[data-theme='light']_&]:text-slate-800 cursor-pointer group/opt"
                             >
                               <div className="flex flex-col min-w-0 pr-2">
@@ -782,6 +800,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                         <a
                           key={item.id}
                           href={item.url}
+                          onClick={(e) => handleReleaseDownloadClick(e, item.url, item.name, release)}
                           className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-200 text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-black font-semibold text-xs transition-colors cursor-pointer shadow-sm select-none"
                           title={item.name}
                         >
@@ -887,6 +906,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                         <a
                           key={item.id}
                           href={item.url}
+                          onClick={(e) => handleReleaseDownloadClick(e, item.url, item.name, activeModalRelease)}
                           className="flex items-center justify-between p-3 rounded-2xl bg-transparent hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-200 transition-colors group/item"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">

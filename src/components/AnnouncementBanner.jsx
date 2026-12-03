@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { ReleaseService } from '../services/ReleaseService';
+import { filterPublicReleases } from '../utils/releaseAccess';
 
 export const AnnouncementBanner = ({ onNavigate, activeLang, isScrolled: propIsScrolled }) => {
   const [internalScrolled, setInternalScrolled] = useState(false);
@@ -10,18 +11,12 @@ export const AnnouncementBanner = ({ onNavigate, activeLang, isScrolled: propIsS
   const isVi = activeLang === 'vi';
 
   useEffect(() => {
-    ReleaseService.getReleases()
+    ReleaseService.getReleases({ includeDev: false })
       .then((releases) => {
-        if (releases && releases.length > 0) {
-          const valid = releases.filter((r) => {
-            const tag = (r.tag_name || r.name || '').toLowerCase();
-            return !(
-              (tag.includes('beta') || (r.name || '').toLowerCase().includes('beta')) &&
-              (tag.startsWith('v1.') || tag.startsWith('1.') || tag.includes('1.0.0'))
-            );
-          });
-          const newest = valid[0] || releases[0];
-          const tag = newest.tag_name || newest.name || 'v2.0.0-beta.0';
+        const publicReleases = filterPublicReleases(releases);
+        if (publicReleases.length > 0) {
+          const newest = publicReleases[0];
+          const tag = newest.tag_name || newest.name || 'v2.0.0-beta.5';
           setLatestVersion(tag);
         }
       })

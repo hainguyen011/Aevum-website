@@ -14,6 +14,13 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { ReleaseService } from '../services/ReleaseService';
+import { supabase } from '../services/supabaseClient';
+import {
+  isDevBuildRelease,
+  isV1BetaRelease,
+  isAdminAccount,
+  canAccessDevBuilds
+} from '../utils/releaseAccess';
 import { marked } from 'marked';
 import { sanitizeHtml } from '../utils/sanitize.js';
 
@@ -110,20 +117,9 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
 
   const isVi = activeLang === 'vi';
 
-  // Role Checks
-  const isAdmin = Boolean(
-    userProfile?.role === 'admin' ||
-    user?.email === 'hainguyen011@gmail.com' ||
-    userProfile?.email === 'hainguyen011@gmail.com' ||
-    user?.email?.includes('admin') ||
-    userProfile?.preferences?.is_admin === true
-  );
-
-  const isDevUser = Boolean(
-    isAdmin ||
-    userProfile?.role === 'developer' ||
-    userProfile?.role === 'beta_tester'
-  );
+  // Role Checks (strictly `dev` / `developer` or `admin` — never `beta_tester` or email substring)
+  const isAdmin = isAdminAccount(userProfile, user);
+  const isDevUser = canAccessDevBuilds(userProfile, user);
 
   // OS Detection
   useEffect(() => {
@@ -167,16 +163,33 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
     }
   }, []);
 
+  // Reset to 'all' if user loses dev access while viewing developer tab
+  useEffect(() => {
+    if (!isDevUser && activeTab === 'developer') {
+      setActiveTab('all');
+    }
+  }, [isDevUser, activeTab]);
+
   // Fetch Releases & Approved Tags
   useEffect(() => {
+    let cancelled = false;
     setIsLoading(true);
     setError(null);
 
-    Promise.all([
-      ReleaseService.getReleases(),
-      ReleaseService.getApprovedTags()
-    ])
-      .then(([data, approvedSet]) => {
+    (async () => {
+      try {
+        let accessToken = null;
+        if (user?.id) {
+          const { data: { session } } = await supabase.auth.getSession();
+          accessToken = session?.access_token || null;
+        }
+
+        const [data, approvedSet] = await Promise.all([
+          ReleaseService.getReleases({ includeDev: isDevUser, accessToken }),
+          ReleaseService.getApprovedTags({ accessToken })
+        ]);
+
+        if (cancelled) return;
         setApprovedTags(approvedSet);
 
         const allReleases = Array.isArray(data)
@@ -188,17 +201,12 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
           })
           : [];
 
-        // Exclude legacy v1 beta, enforce dev build authorization
+        // Exclude legacy v1 beta, enforce dev build authorization (`dev` / `developer` / `admin` only)
         const authorized = allReleases.filter((release) => {
-          const tag = (release.tag_name || release.name || '').toLowerCase();
           const rawTag = release.tag_name || release.name || '';
+          if (isV1BetaRelease(release)) return false;
 
-          const isV1Beta =
-            (tag.includes('beta') || (release.name || '').toLowerCase().includes('beta')) &&
-            (tag.startsWith('v1.') || tag.startsWith('1.') || tag.includes('1.0.0') || !tag.includes('v2'));
-          if (isV1Beta) return false;
-
-          const isDev = tag.includes('-dev') || tag.includes('.dev') || (release.prerelease && tag.includes('dev'));
+          const isDev = isDevBuildRelease(release);
           if (!isDev) return true;
           if (isAdmin) return true;
           if (isDevUser) return approvedSet.has(rawTag);
@@ -207,13 +215,18 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
 
         setRawReleases(authorized);
         setIsLoading(false);
-      })
-      .catch((err) => {
+      } catch (err) {
+        if (cancelled) return;
         console.error(err);
         setError(err.message);
         setIsLoading(false);
-      });
-  }, [isAdmin, isDevUser]);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, isDevUser, user?.id]);
 
   // Lock body scroll when modal is active
   useEffect(() => {
@@ -252,20 +265,6 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
   useEffect(() => {
     setVisibleCount(3);
   }, [activeTab]);
-
-  const isDevBuildRelease = (release) => {
-    if (!release) return false;
-    const tag = (release.tag_name || release.name || '').toLowerCase();
-    const name = (release.name || '').toLowerCase();
-    return Boolean(
-      tag.includes('-dev') ||
-      tag.includes('.dev') ||
-      tag.includes('dev.') ||
-      name.includes('dev test') ||
-      name.includes('bản test nội bộ') ||
-      (release.prerelease && tag.includes('dev'))
-    );
-  };
 
   const tabCounts = useMemo(() => {
     const commCount = rawReleases.filter(r => !isDevBuildRelease(r)).length;
@@ -588,7 +587,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                   type="button"
                   onClick={onOpenAuthModal}
                   className="min-h-[44px] py-2 px-4 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 font-normal"
-                  title={isVi ? 'Đăng nhập tài khoản Dev Tester để xem kênh Dev nội bộ' : 'Sign in as a Dev Tester to unlock internal dev releases'}
+                  title={isVi ? 'Đăng nhập tài khoản Developer để xem kênh Dev nội bộ' : 'Sign in as a Developer to unlock internal dev releases'}
                 >
                   <Lock size={12} />
                   <span>{isVi ? 'Dev Test' : 'Dev Login'}</span>
@@ -766,7 +765,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                   {/* Action Bar: Download Buttons + "Xem chi tiết" Button */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      {isMacUser ? (
+                      {(!isDev || isDevUser) && (isMacUser ? (
                         <>
                           {renderMacButton()}
                           {renderWindowsButton()}
@@ -776,10 +775,10 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                           {renderWindowsButton()}
                           {renderMacButton()}
                         </>
-                      )}
+                      ))}
 
                       {/* Linux (if present) */}
-                      {actions.linux.map((item) => (
+                      {(!isDev || isDevUser) && actions.linux.map((item) => (
                         <a
                           key={item.id}
                           href={item.url}
@@ -874,7 +873,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
             <div className="flex-1 overflow-y-auto p-6 sm:p-7 space-y-6 scrollbar-thin">
 
               {/* Downloads Strip inside modal */}
-              {(() => {
+              {(!isDevBuildRelease(activeModalRelease) || isDevUser) && (() => {
                 const downloadItems = getDownloadItems(activeModalRelease);
                 if (downloadItems.length === 0) return null;
 

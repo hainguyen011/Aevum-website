@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ExternalLink, Download } from 'lucide-react';
-import { ReleaseService } from '../services/ReleaseService';
+import { ReleaseService, LOCAL_FALLBACK_DOWNLOADS } from '../services/ReleaseService';
 
 // Crisp SVG Icons for Windows & Apple
 export const WindowsIcon = ({ size = 15, className = "" }) => (
@@ -109,13 +109,13 @@ export const DualDownloadButtons = ({
     document.body.removeChild(link);
   };
 
-  const winUrl = downloads?.windows?.url || 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-Setup-2.0.0-dev.17.exe';
-  const winName = downloads?.windows?.name || 'Aevum-OS-Setup-2.0.0-dev.17.exe';
-  const winOptions = downloads?.windows?.options || [];
+  const winUrl = downloads?.windows?.url || LOCAL_FALLBACK_DOWNLOADS.windows.url;
+  const winName = downloads?.windows?.name || LOCAL_FALLBACK_DOWNLOADS.windows.name;
+  const winOptions = downloads?.windows?.options || LOCAL_FALLBACK_DOWNLOADS.windows.options;
 
-  const macUrl = downloads?.mac?.url || 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-2.0.0-dev.17-mac-arm64.dmg';
-  const macName = downloads?.mac?.name || 'Aevum-OS-2.0.0-dev.17-mac-arm64.dmg';
-  const macOptions = downloads?.mac?.options || [];
+  const macUrl = downloads?.mac?.url || LOCAL_FALLBACK_DOWNLOADS.mac.url;
+  const macName = downloads?.mac?.name || LOCAL_FALLBACK_DOWNLOADS.mac.name;
+  const macOptions = downloads?.mac?.options || LOCAL_FALLBACK_DOWNLOADS.mac.options;
 
   const isMacUser = userOS === 'mac';
 

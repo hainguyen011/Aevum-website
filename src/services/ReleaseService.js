@@ -1,3 +1,6 @@
+import { filterPublicReleases, isDevBuildRelease } from '../utils/releaseAccess.js';
+import { API_CONFIG } from '../config/apiConfig.js';
+
 const RELEASE_BODY_OVERRIDES = {
   'v2.0.0-beta.5': `# Aevum-OS v2.0.0-beta.5
 Bản phát hành Beta công khai toàn diện, tích hợp ma trận ký số tự động đa nền tảng, hệ thống phát sóng email thông báo cập nhật qua Aevum Cloud và cơ chế cập nhật vi sai Blockmap siêu tốc.
@@ -195,52 +198,47 @@ Bản thử nghiệm Dev-Test thứ 2 mang đến Persona Hawl chuyên trách b�
 ---
 *Phát hành tự động bởi Aevum CI/CD Engine*`
 };
-let cachedReleases = null;
-let inFlightPromise = null;
+let cachedPublicReleases = null;
+let cachedDevReleases = null;
+let inFlightPublicPromise = null;
+let inFlightDevPromise = null;
 let cachedDownloads = null;
 let downloadsInFlightPromise = null;
 let isTokenMarkedInvalid = false;
 
-const LOCAL_FALLBACK_DOWNLOADS = {
+export const LOCAL_FALLBACK_DOWNLOADS = {
   windows: {
-    version: 'v2.0.0-dev.17',
-    name: 'Aevum-OS-Setup-2.0.0-dev.17.exe',
-    url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-Setup-2.0.0-dev.17.exe',
+    version: 'v2.0.0-beta.5',
+    name: 'Aevum-OS-Setup-2.0.0-beta.5.exe',
+    url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-Setup-2.0.0-beta.5.exe',
     options: [
       {
         id: 'win-x64',
         label: 'Windows x64 (.exe)',
         sublabel: 'Bản 64-bit phổ biến',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-Setup-2.0.0-dev.17.exe',
-        name: 'Aevum-OS-Setup-2.0.0-dev.17.exe'
+        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-Setup-2.0.0-beta.5.exe',
+        name: 'Aevum-OS-Setup-2.0.0-beta.5.exe'
       }
     ]
   },
   mac: {
-    version: 'v2.0.0-dev.17',
-    name: 'Aevum-OS-2.0.0-dev.17-mac-arm64.dmg',
-    url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-2.0.0-dev.17-mac-arm64.dmg',
+    version: 'v2.0.0-beta.5',
+    name: 'Aevum-OS-2.0.0-beta.5-mac-arm64.dmg',
+    url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-2.0.0-beta.5-mac-arm64.dmg',
     options: [
       {
         id: 'mac-arm64-dmg',
         label: 'macOS Apple Silicon (.dmg)',
         sublabel: 'M1 / M2 / M3 / M4 (Khuyên dùng)',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-2.0.0-dev.17-mac-arm64.dmg',
-        name: 'Aevum-OS-2.0.0-dev.17-mac-arm64.dmg'
+        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-2.0.0-beta.5-mac-arm64.dmg',
+        name: 'Aevum-OS-2.0.0-beta.5-mac-arm64.dmg'
       },
       {
         id: 'mac-x64-dmg',
         label: 'macOS Intel (.dmg)',
         sublabel: 'Chip Intel Core x86_64',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-2.0.0-dev.17-mac-x64.dmg',
-        name: 'Aevum-OS-2.0.0-dev.17-mac-x64.dmg'
-      },
-      {
-        id: 'mac-arm64-zip',
-        label: 'macOS Apple Silicon (.zip)',
-        sublabel: 'Bản nén di động',
-        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-dev.17/Aevum-OS-2.0.0-dev.17-mac-arm64.zip',
-        name: 'Aevum-OS-2.0.0-dev.17-mac-arm64.zip'
+        url: 'https://github.com/hainguyen011/aevum-os-releases/releases/download/v2.0.0-beta.5/Aevum-OS-2.0.0-beta.5-mac-x64.dmg',
+        name: 'Aevum-OS-2.0.0-beta.5-mac-x64.dmg'
       }
     ]
   }
@@ -250,18 +248,27 @@ export const ReleaseService = {
   /**
    * Fetches release list via Vercel Edge Proxy (`/api/releases`) first to avoid GitHub rate limits,
    * falling back to direct GitHub Releases API cleanly in local dev/offline previews.
-   * Caches results in-memory and deduplicates concurrent in-flight requests.
+   * Dev Test builds are NEVER returned unless `includeDev` is explicitly true AND authorized.
    */
-  async getReleases() {
-    if (cachedReleases) {
-      return cachedReleases;
+  async getReleases(options = {}) {
+    const includeDev = Boolean(options?.includeDev);
+    const accessToken = options?.accessToken || null;
+
+    if (includeDev && cachedDevReleases) {
+      return cachedDevReleases;
+    }
+    if (!includeDev && cachedPublicReleases) {
+      return cachedPublicReleases;
     }
 
-    if (inFlightPromise) {
-      return inFlightPromise;
+    if (includeDev && inFlightDevPromise) {
+      return inFlightDevPromise;
+    }
+    if (!includeDev && inFlightPublicPromise) {
+      return inFlightPublicPromise;
     }
 
-    inFlightPromise = (async () => {
+    const fetchPromise = (async () => {
       try {
         let data = null;
 
@@ -270,8 +277,13 @@ export const ReleaseService = {
           try {
             const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
             const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
-            const edgeRes = await fetch('/api/releases', {
-              headers: { Accept: 'application/json' },
+            const reqHeaders = { Accept: 'application/json' };
+            if (includeDev && accessToken) {
+              reqHeaders['Authorization'] = `Bearer ${accessToken}`;
+            }
+            const endpoint = includeDev ? '/api/releases?includeDev=true' : '/api/releases';
+            const edgeRes = await fetch(endpoint, {
+              headers: reqHeaders,
               signal: ctrl?.signal
             });
             if (timer) clearTimeout(timer);
@@ -315,7 +327,11 @@ export const ReleaseService = {
 
         if (!Array.isArray(data)) return [];
 
-        const enriched = data.map((item) => {
+        const filteredByChannel = includeDev
+          ? data
+          : data.filter((item) => !isDevBuildRelease(item));
+
+        const enriched = filteredByChannel.map((item) => {
           const tag = item.tag_name || item.name || '';
           const override = RELEASE_BODY_OVERRIDES[tag];
           if (override && (!item.body || item.body.trim().endsWith(': Aev') || item.body.trim().endsWith('Giới thiệu') || item.body.trim().endsWith('(') || item.body.length < 400)) {
@@ -334,28 +350,82 @@ export const ReleaseService = {
           return (b.tag_name || b.name || '').localeCompare(a.tag_name || a.name || '', undefined, { numeric: true });
         });
 
-        cachedReleases = sorted;
+        if (includeDev) {
+          cachedDevReleases = sorted;
+        } else {
+          cachedPublicReleases = sorted;
+        }
         return sorted;
       } finally {
-        inFlightPromise = null;
+        if (includeDev) {
+          inFlightDevPromise = null;
+        } else {
+          inFlightPublicPromise = null;
+        }
       }
     })();
 
-    return inFlightPromise;
+    if (includeDev) {
+      inFlightDevPromise = fetchPromise;
+    } else {
+      inFlightPublicPromise = fetchPromise;
+    }
+
+    return fetchPromise;
+  },
+
+  /**
+   * Verify with Aevum Cloud backend whether the current token belongs to a `dev`/`developer`/`admin` user.
+   */
+  async verifyDevChannelAccess(accessToken) {
+    if (!accessToken) return false;
+    try {
+      const res = await fetch(`${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/dev-access`, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: 'application/json'
+        }
+      });
+      if (!res.ok) return false;
+      const json = await res.json();
+      return json?.data?.allowed === true;
+    } catch {
+      return false;
+    }
   },
 
   /**
    * Get set of approved release tags (Dev Test releases approved by Admin).
-   * Supports Supabase sync with LocalStorage fallback.
+   * Supports Cloud API / Supabase sync with LocalStorage fallback.
    */
-  async getApprovedTags() {
+  async getApprovedTags(options = {}) {
     const local = new Set();
+    const accessToken = options?.accessToken || null;
     try {
       const stored = localStorage.getItem('aevum_approved_releases');
       if (stored) {
         JSON.parse(stored).forEach((t) => local.add(t));
       }
     } catch (e) {}
+
+    try {
+      const headers = { Accept: 'application/json' };
+      if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+      const cloudRes = await fetch(`${API_CONFIG.AEVUM_CLOUD_URL}/api/v1/releases/approved`, { headers });
+      if (cloudRes.ok) {
+        const cloudJson = await cloudRes.json();
+        if (Array.isArray(cloudJson?.data)) {
+          cloudJson.data.forEach((row) => {
+            if (row?.is_approved && row?.tag_name) {
+              local.add(row.tag_name);
+            }
+          });
+          return local;
+        }
+      }
+    } catch (_) {
+      // Fallback to direct Supabase query below
+    }
 
     try {
       const { supabase } = await import('./supabaseClient.js');
@@ -415,13 +485,14 @@ export const ReleaseService = {
     }
 
     // Invalidate cache
-    cachedReleases = null;
+    cachedPublicReleases = null;
+    cachedDevReleases = null;
     cachedDownloads = null;
     return true;
   },
 
   /**
-   * Resolves the latest available download URLs for Windows and macOS.
+   * Resolves the latest available PUBLIC (non-dev) download URLs for Windows and macOS.
    * Deduplicates concurrent calls across Hero, WorkflowStepsSection, and Navbar.
    */
   async getLatestDownloads() {
@@ -432,15 +503,16 @@ export const ReleaseService = {
 
     downloadsInFlightPromise = (async () => {
       try {
-        const releases = await this.getReleases();
-        if (!Array.isArray(releases) || releases.length === 0) {
+        const allPublic = filterPublicReleases(await this.getReleases({ includeDev: false }));
+        if (!Array.isArray(allPublic) || allPublic.length === 0) {
           return fallback;
         }
 
         let winData = null;
         let macData = null;
 
-        for (const rel of releases) {
+        for (const rel of allPublic) {
+          if (isDevBuildRelease(rel)) continue;
           if (!rel.assets || rel.assets.length === 0) continue;
 
           // Windows candidate

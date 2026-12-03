@@ -166,18 +166,96 @@ Bản phát hành đột phá với động cơ Hermes tự hành đa tác tử,
   }
 ];
 
+import { isDevBuildRelease } from '../src/utils/releaseAccess.js';
+
+/**
+ * Verify caller's dev-channel eligibility against Aevum Cloud (authoritative DB role check).
+ * Returns true ONLY for `dev`, `developer`, or `admin` accounts.
+ */
+async function verifyDevChannelAccess(authHeader) {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+
+  const cloudBase = (process.env.AEVUM_CLOUD_URL || process.env.VITE_AEVUM_CLOUD_URL || 'https://api.aevum.ai.vn').replace(/\/+$/, '');
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+    const res = await fetch(`${cloudBase}/api/v1/releases/dev-access`, {
+      headers: {
+        Authorization: authHeader,
+        Accept: 'application/json'
+      },
+      signal: ctrl?.signal
+    });
+    if (timer) clearTimeout(timer);
+    if (res.ok) {
+      const json = await res.json();
+      if (json?.data?.allowed === true) return true;
+      if (json?.data && json.data.allowed === false) return false;
+    }
+  } catch {
+    // Fallback to direct Supabase verification below if Cloud is unreachable
+  }
+
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').replace(/\/+$/, '');
+  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+  if (!supabaseUrl || !supabaseAnonKey) return false;
+
+  try {
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: {
+        Authorization: authHeader,
+        apikey: supabaseAnonKey
+      }
+    });
+    if (!userRes.ok) return false;
+    const userData = await userRes.json();
+    const userId = userData?.id;
+    if (!userId) return false;
+
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || supabaseAnonKey;
+    const profRes = await fetch(`${supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=role,is_admin`, {
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey
+      }
+    });
+    if (!profRes.ok) return false;
+    const profiles = await profRes.json();
+    const profile = Array.isArray(profiles) ? profiles[0] : null;
+    const role = String(profile?.role || '').toLowerCase();
+    return role === 'dev' || role === 'developer' || role === 'admin' || profile?.is_admin === true;
+  } catch {
+    return false;
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
 
-  // Edge CDN Cache: 5 mins fresh, 10 mins stale-while-revalidate
-  res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  const query = req.query || {};
+  const wantsDev = query.includeDev === 'true' || query.includeDev === '1' || query.channel === 'dev';
+  const authHeader = req.headers?.authorization || req.headers?.Authorization || '';
+  const allowDev = wantsDev ? await verifyDevChannelAccess(String(authHeader)) : false;
+
+  // Never CDN-cache responses that include dev builds or authenticated requests
+  if (wantsDev || authHeader) {
+    res.setHeader('Cache-Control', 'private, no-store');
+  } else {
+    // Edge CDN Cache: 5 mins fresh, 10 mins stale-while-revalidate
+    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+  }
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+  const sanitizeList = (list) => {
+    if (!Array.isArray(list)) return [];
+    return allowDev ? list : list.filter((rel) => !isDevBuildRelease(rel));
+  };
 
   try {
     const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || process.env.VITE_GITHUB_TOKEN;
@@ -197,15 +275,15 @@ export default async function handler(req, res) {
     if (githubRes.ok) {
       const data = await githubRes.json();
       if (Array.isArray(data) && data.length > 0) {
-        return res.status(200).json(data);
+        return res.status(200).json(sanitizeList(data));
       }
     }
 
     console.warn(`[api/releases] GitHub API returned status ${githubRes.status}. Serving fallback dataset.`);
-    return res.status(200).json(FALLBACK_RELEASES);
+    return res.status(200).json(sanitizeList(FALLBACK_RELEASES));
   } catch (err) {
     console.error('[api/releases] Upstream fetch error:', err);
-    return res.status(200).json(FALLBACK_RELEASES);
+    return res.status(200).json(sanitizeList(FALLBACK_RELEASES));
   }
 }
 

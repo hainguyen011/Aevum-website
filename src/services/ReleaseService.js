@@ -271,6 +271,7 @@ export const ReleaseService = {
     const fetchPromise = (async () => {
       try {
         let data = null;
+        let fallbackEdgeData = null;
 
         // 1. Prefer Edge CDN proxy (`/api/releases`) when available in browser
         if (typeof window !== 'undefined' && typeof fetch === 'function') {
@@ -288,14 +289,19 @@ export const ReleaseService = {
             });
             if (timer) clearTimeout(timer);
             const ctype = edgeRes.headers?.get('content-type') || '';
+            const source = edgeRes.headers?.get('x-release-source') || '';
             if (edgeRes.ok && ctype.includes('json')) {
               const edgeJson = await edgeRes.json();
               if (Array.isArray(edgeJson) && edgeJson.length > 0) {
-                data = edgeJson;
+                if (source === 'fallback') {
+                  fallbackEdgeData = edgeJson;
+                } else {
+                  data = edgeJson;
+                }
               }
             }
           } catch (_) {
-            // Fall through to direct GitHub API
+            // Fall through to Aevum Cloud Gateway
           }
         }
 
@@ -315,34 +321,42 @@ export const ReleaseService = {
               }
             }
           } catch (_) {
-            // Fall through to direct GitHub API
+            // Fall through to direct GitHub API or edge fallback
           }
         }
 
-        // 3. Last-resort fallback to GitHub Releases API (public repo only)
+        // 3. Last-resort fallback to GitHub Releases API (public repo only) or edge fallback dataset
         if (!data) {
-          const token = import.meta.env.VITE_GITHUB_TOKEN;
-          const headers = {
-            Accept: 'application/vnd.github+json'
-          };
+          try {
+            const token = import.meta.env.VITE_GITHUB_TOKEN;
+            const headers = {
+              Accept: 'application/vnd.github+json'
+            };
 
-          if (!isTokenMarkedInvalid && token && token !== 'your_read_only_token_here' && !token.startsWith('github_pat_your')) {
-            headers['Authorization'] = `Bearer ${token}`;
+            if (!isTokenMarkedInvalid && token && token !== 'your_read_only_token_here' && !token.startsWith('github_pat_your')) {
+              headers['Authorization'] = `Bearer ${token}`;
+            }
+
+            let res = await fetch('https://api.github.com/repos/hainguyen011/aevum-os-releases/releases?per_page=100', { headers });
+
+            if (res.status === 401 && headers['Authorization']) {
+              isTokenMarkedInvalid = true;
+              delete headers['Authorization'];
+              res = await fetch('https://api.github.com/repos/hainguyen011/aevum-os-releases/releases?per_page=100', { headers });
+            }
+
+            if (!res.ok) {
+              throw new Error(`GitHub API error: ${res.status}`);
+            }
+
+            data = await res.json();
+          } catch (ghErr) {
+            if (fallbackEdgeData) {
+              data = fallbackEdgeData;
+            } else {
+              throw ghErr;
+            }
           }
-
-          let res = await fetch('https://api.github.com/repos/hainguyen011/aevum-os-releases/releases', { headers });
-
-          if (res.status === 401 && headers['Authorization']) {
-            isTokenMarkedInvalid = true;
-            delete headers['Authorization'];
-            res = await fetch('https://api.github.com/repos/hainguyen011/aevum-os-releases/releases', { headers });
-          }
-
-          if (!res.ok) {
-            throw new Error(`GitHub API error: ${res.status}`);
-          }
-
-          data = await res.json();
         }
 
         if (!Array.isArray(data)) return [];

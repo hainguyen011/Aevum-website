@@ -93,14 +93,30 @@ export async function fetchGitHubReleasesWithToken(token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch('https://api.github.com/repos/hainguyen011/aevum-os-releases/releases?per_page=50', {
-    headers
-  });
-  if (!res.ok) {
-    throw new Error(`GitHub API returned status ${res.status}`);
+  const allReleases = [];
+  const maxPages = 10;
+  for (let page = 1; page <= maxPages; page++) {
+    const res = await fetch(
+      `https://api.github.com/repos/hainguyen011/aevum-os-releases/releases?per_page=100&page=${page}`,
+      { headers }
+    );
+    if (!res.ok) {
+      if (page === 1) {
+        throw new Error(`GitHub API returned status ${res.status}`);
+      }
+      break;
+    }
+    const pageData = await res.json();
+    if (!Array.isArray(pageData) || pageData.length === 0) {
+      break;
+    }
+    allReleases.push(...pageData);
+    if (pageData.length < 100) {
+      break;
+    }
   }
-  const data = await res.json();
-  return Array.isArray(data) ? data.filter((r) => !r.draft) : [];
+
+  return allReleases.filter((r) => !r.draft);
 }
 
 export function rewriteReleaseAssets(list, useLocalDownloadProxy) {

@@ -189,13 +189,15 @@ export default async function handler(req, res) {
   const authHeader = String(req.headers?.authorization || req.headers?.Authorization || '');
   const allowDev = wantsDev ? await verifyDevChannelAccess(authHeader) : false;
 
-  // Never CDN-cache responses that include dev builds or authenticated requests
-  if (wantsDev || authHeader) {
-    res.setHeader('Cache-Control', 'private, no-store');
-  } else {
-    // Edge CDN Cache: 5 mins fresh, 10 mins stale-while-revalidate
-    res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
-  }
+  const setSuccessCacheHeader = () => {
+    // Never CDN-cache responses that include dev builds or authenticated requests
+    if (wantsDev || authHeader) {
+      res.setHeader('Cache-Control', 'private, no-store');
+    } else {
+      // Edge CDN Cache: 5 mins fresh, 10 mins stale-while-revalidate
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+    }
+  };
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   const sanitizeList = (list, useLocalDownloadProxy = true) => {
@@ -205,17 +207,23 @@ export default async function handler(req, res) {
   };
 
   const token = getServerGitHubToken();
+  const diagnostics = [];
 
   // 1. If GITHUB_TOKEN is configured on Vercel, read directly from GitHub (works for private repo)
   if (token) {
     try {
       const data = await fetchGitHubReleasesWithToken(token);
       if (Array.isArray(data) && data.length > 0) {
+        setSuccessCacheHeader();
+        res.setHeader('X-Release-Source', 'github-direct');
         return res.status(200).json(sanitizeList(data, true));
       }
     } catch (err) {
+      diagnostics.push(`gh-token:${err?.message || 'err'}`);
       console.error('[api/releases] Direct GitHub fetch with token failed:', err?.message || err);
     }
+  } else {
+    diagnostics.push('gh-token:missing');
   }
 
   // 2. Otherwise delegate to Aevum Cloud Release Gateway (which holds GITHUB_TOKEN for private repo)
@@ -231,10 +239,16 @@ export default async function handler(req, res) {
     if (cloudRes.ok) {
       const cloudJson = await cloudRes.json();
       if (Array.isArray(cloudJson?.data) && cloudJson.data.length > 0) {
+        setSuccessCacheHeader();
+        res.setHeader('X-Release-Source', 'aevum-cloud');
         return res.status(200).json(sanitizeList(cloudJson.data, false));
       }
+      diagnostics.push('cloud:empty');
+    } else {
+      diagnostics.push(`cloud:${cloudRes.status}`);
     }
   } catch (cloudErr) {
+    diagnostics.push('cloud:fetch-err');
     console.warn('[api/releases] Cloud gateway unavailable, trying unauthenticated GitHub fallback:', cloudErr?.message || cloudErr);
   }
 
@@ -242,12 +256,21 @@ export default async function handler(req, res) {
   try {
     const data = await fetchGitHubReleasesWithToken('');
     if (Array.isArray(data) && data.length > 0) {
+      setSuccessCacheHeader();
+      res.setHeader('X-Release-Source', 'github-public');
       return res.status(200).json(sanitizeList(data, true));
     }
   } catch (err) {
+    diagnostics.push(`gh-pub:${err?.message || 'err'}`);
     console.warn('[api/releases] Unauthenticated GitHub fallback failed. Serving fallback dataset:', err?.message || err);
   }
 
+  // Never CDN-cache fallback dataset so recovery is immediate once GITHUB_TOKEN / Cloud is ready
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('X-Release-Source', 'fallback');
+  if (diagnostics.length > 0) {
+    res.setHeader('X-Release-Diagnostics', diagnostics.join('; '));
+  }
   return res.status(200).json(sanitizeList(FALLBACK_RELEASES, false));
 }
 

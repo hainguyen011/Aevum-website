@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "autoPlayIntervalMs": 4500,
+  "pauseOnHover": true,
+  "showIndicators": true,
+  "showNavigation": true,
+  "aspectRatio": "square",
+  "maxDismissHours": 24,
+  "updatedAt": "2026-12-04T03:13:57.158Z",
+  "slides": [
+    {
+      "id": "aevum-os-v1-dev",
+      "title": "Aevum OS v1.0.0 Dev",
+      "subtitle": "Kỷ nguyên mới của Hệ điều hành AI Agent",
+      "description": "Nền tảng hệ điều hành trí tuệ nhân tạo chuyên biệt cho Nhà phát triển.",
+      "imageUrl": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=80",
+      "actionUrl": "/changelog",
+      "ctaText": "Khám phá ngay",
+      "target": "_self",
+      "badge": "PHIÊN BẢN MỚI",
+      "badgeColor": "cyan",
+      "accentColor": "#06b6d4",
+      "displayOrder": 1,
+      "isActive": true
+    }
+  ]
+}

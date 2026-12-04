@@ -838,7 +838,7 @@ export function App({
                   )}
 
                   {currentPage === 'about' && (
-                    <AboutView activeLang={activeLang} />
+                    <AboutView activeLang={activeLang} onNavigate={handleNavigate} />
                   )}
 
                   {currentPage === 'changelog' && (

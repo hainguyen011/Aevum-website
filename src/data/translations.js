@@ -172,7 +172,7 @@ export const translations = {
       links: {
         docs: "Tài liệu",
         openVsx: "Open VSX (v1.7)",
-        unikorn: "Bài viết Unikorn",
+        unikorn: "Phát hành tại Unikorn",
         github: "GitHub"
       },
       cols: {

@@ -398,7 +398,16 @@ export const Profile = ({
                   }`}
               >
                 <Key className="w-4 h-4 shrink-0" />
-                <span className="flex-1 text-left">{isVi ? 'External Brain & Token' : 'External Brain & Token'}</span>
+                <span className="flex-1 text-left truncate">External Brain & Token</span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider shrink-0 border ${
+                    activeTab === 'security'
+                      ? "bg-slate-900/10 text-slate-800 border-slate-900/20 [html[data-theme='light']_&]:bg-white/15 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:border-white/25"
+                      : "bg-white/[0.06] text-slate-300 border-white/15 [html[data-theme='light']_&]:bg-slate-100 [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:border-slate-300"
+                  }`}
+                >
+                  {isVi ? 'Sắp ra mắt' : 'Coming Soon'}
+                </span>
               </button>
 
               <button
@@ -818,70 +827,54 @@ export const Profile = ({
             {/* TAB 3: EXTERNAL BRAIN & API TOKEN */}
             {activeTab === 'security' && (
               <div className="rounded-3xl bg-transparent border border-white/[0.08] [html[data-theme='light']_&]:border-slate-200/80 p-6 sm:p-8 space-y-6">
-                <div className="pb-2 space-y-1">
-                  <h3 className="text-base sm:text-lg font-semibold text-white [html[data-theme='light']_&]:text-slate-900 font-sans">
-                    {isVi ? 'External Brain Integration & Token' : 'External Brain Integration & Token'}
-                  </h3>
+                <div className="pb-2 space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h3 className="text-base sm:text-lg font-semibold text-white [html[data-theme='light']_&]:text-slate-900 font-sans">
+                      External Brain Integration & Token
+                    </h3>
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold uppercase tracking-wider bg-white/[0.08] text-slate-200 border border-white/15 [html[data-theme='light']_&]:bg-slate-100 [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:border-slate-300">
+                      {isVi ? 'Sắp ra mắt' : 'Coming Soon'}
+                    </span>
+                  </div>
                   <p className="text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-600 font-light">
                     {isVi ? 'Giao thức MCP và mã xác thực kết nối Cursor, VS Code, Claude Desktop, Antigravity IDE' : 'MCP protocol credentials and IDE connection tokens'}
                   </p>
                 </div>
 
-                {/* Token Display */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-300 [html[data-theme='light']_&]:text-slate-700 font-sans">
-                    <span>PiperNet Agent Access Token</span>
-                    <button
-                      onClick={() => setShowApiKey(!showApiKey)}
-                      className="text-xs text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-950 underline cursor-pointer font-sans transition-colors"
-                    >
-                      {showApiKey ? (isVi ? 'Ẩn token' : 'Hide token') : (isVi ? 'Hiện token' : 'Show token')}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 p-3 rounded-xl bg-transparent border border-white/10 [html[data-theme='light']_&]:border-slate-200 font-mono text-xs text-slate-200 [html[data-theme='light']_&]:text-slate-800 truncate">
-                      {showApiKey ? mockApiKey : `${mockApiKey.slice(0, 12)}••••••••••••••••••••`}
-                    </div>
-                    <button
-                      onClick={() => copyToClipboard(mockApiKey, 'api-token')}
-                      className="px-4 py-3 rounded-xl bg-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-300 text-slate-200 [html[data-theme='light']_&]:text-slate-900 transition-colors cursor-pointer shrink-0"
-                      title="Copy Token"
-                    >
-                      {copiedField === 'api-token' ? <Check className="w-4 h-4 text-white [html[data-theme='light']_&]:text-slate-900" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-slate-500 font-light leading-relaxed">
+                {/* Coming Soon Notice */}
+                <div className="rounded-2xl bg-white/[0.03] [html[data-theme='light']_&]:bg-slate-50 border border-white/10 [html[data-theme='light']_&]:border-slate-200 p-4 sm:p-5 space-y-2">
+                  <p className="text-xs sm:text-sm font-medium text-white [html[data-theme='light']_&]:text-slate-900">
                     {isVi
-                      ? 'Token này được dùng để xác thực các công cụ lập trình ngoại vi với Aevum External Brain chạy ngầm trên máy trạm của bạn.'
-                      : 'This token authorizes external clients (Cursor, VS Code, Claude Desktop, Antigravity IDE) to interact with your Aevum External Brain.'}
+                      ? 'Tính năng cấp Cloud Token & kết nối External Brain từ xa đang được hoàn thiện.'
+                      : 'Cloud Token provisioning & remote External Brain relay are coming soon.'}
+                  </p>
+                  <p className="text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-600 leading-relaxed font-light">
+                    {isVi
+                      ? 'Hiện tại, bạn có thể kết nối trực tiếp IDE với MCP Server tích hợp sẵn bên trong ứng dụng Aevum OS Desktop trên máy trạm của bạn.'
+                      : 'In the meantime, connect your IDEs directly to the built-in MCP Server inside your local Aevum OS Desktop app.'}
                   </p>
                 </div>
 
-                {/* MCP Configuration Snippet */}
-                <div className="space-y-2 pt-2">
-                  <div className="flex items-center justify-between text-xs font-semibold text-slate-300 [html[data-theme='light']_&]:text-slate-700 font-mono">
-                    <span>mcpServers Config (mcp.json)</span>
-                    <button
-                      onClick={() => copyToClipboard(mcpConfigSnippet, 'mcp-config')}
-                      className="text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-950 flex items-center gap-1 font-sans text-xs transition-colors cursor-pointer"
-                    >
-                      {copiedField === 'mcp-config' ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-white [html[data-theme='light']_&]:text-slate-900" />
-                          <span className="text-white [html[data-theme='light']_&]:text-slate-900">{isVi ? 'Đã sao chép' : 'Copied'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>{isVi ? 'Sao chép cấu hình' : 'Copy Config'}</span>
-                        </>
-                      )}
-                    </button>
+                {/* Locked Preview */}
+                <div className="space-y-4 opacity-55 select-none pointer-events-none" aria-disabled="true">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-300 [html[data-theme='light']_&]:text-slate-700 font-sans">
+                      <span>PiperNet Agent Access Token</span>
+                      <span className="text-[11px] font-mono uppercase text-slate-500">Preview</span>
+                    </div>
+                    <div className="p-3 rounded-xl bg-transparent border border-white/10 [html[data-theme='light']_&]:border-slate-200 font-mono text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-500 truncate">
+                      ae_live_••••••••••••••••••••••••••••
+                    </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-black/40 [html[data-theme='light']_&]:bg-slate-50 border border-white/10 [html[data-theme='light']_&]:border-slate-200 font-mono text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-800 overflow-x-auto leading-relaxed">
-                    <pre>{mcpConfigSnippet}</pre>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-semibold text-slate-300 [html[data-theme='light']_&]:text-slate-700 font-mono">
+                      <span>mcpServers Config (mcp.json)</span>
+                      <span className="text-[11px] font-mono uppercase text-slate-500">Preview</span>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-black/40 [html[data-theme='light']_&]:bg-slate-50 border border-white/10 [html[data-theme='light']_&]:border-slate-200 font-mono text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-500 overflow-x-auto leading-relaxed">
+                      <pre>{mcpConfigSnippet}</pre>
+                    </div>
                   </div>
                 </div>
 

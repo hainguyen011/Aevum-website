@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import {
-  X, Mail, Lock, User, Eye, EyeOff, Sparkles, LogOut, CheckCircle,
-  AlertTriangle, ArrowRight, Zap, ShieldCheck
+import { 
+  X, Mail, Lock, User, Eye, EyeOff, Sparkles, LogOut, CheckCircle, 
+  AlertTriangle, ArrowRight, Zap, ShieldCheck 
 } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
 import { MembershipService } from '../services/MembershipService';
@@ -28,14 +28,14 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
 
   // Password strength rules
   const pwdRules = [
-    { id: 'len', label: isVi ? 'Ít nhất 8 ký tự' : 'At least 8 characters', test: (p) => p.length >= 8 },
-    { id: 'upper', label: isVi ? 'Có chữ hoa (A-Z)' : 'Uppercase letter (A-Z)', test: (p) => /[A-Z]/.test(p) },
-    { id: 'lower', label: isVi ? 'Có chữ thường (a-z)' : 'Lowercase letter (a-z)', test: (p) => /[a-z]/.test(p) },
-    { id: 'num', label: isVi ? 'Có chữ số (0-9)' : 'Number (0-9)', test: (p) => /[0-9]/.test(p) },
-    { id: 'sym', label: isVi ? 'Có ký tự đặc biệt (!@#$)' : 'Special character (!@#$...)', test: (p) => /[^A-Za-z0-9]/.test(p) },
+    { id: 'len',   label: isVi ? 'Ít nhất 8 ký tự'         : 'At least 8 characters',      test: (p) => p.length >= 8 },
+    { id: 'upper', label: isVi ? 'Có chữ hoa (A-Z)'         : 'Uppercase letter (A-Z)',      test: (p) => /[A-Z]/.test(p) },
+    { id: 'lower', label: isVi ? 'Có chữ thường (a-z)'      : 'Lowercase letter (a-z)',      test: (p) => /[a-z]/.test(p) },
+    { id: 'num',   label: isVi ? 'Có chữ số (0-9)'          : 'Number (0-9)',                 test: (p) => /[0-9]/.test(p) },
+    { id: 'sym',   label: isVi ? 'Có ký tự đặc biệt (!@#$)' : 'Special character (!@#$...)', test: (p) => /[^A-Za-z0-9]/.test(p) },
   ];
   const pwdStrength = pwdRules.filter(r => r.test(password)).length;
-  const isPwdValid = pwdStrength === pwdRules.length;
+  const isPwdValid  = pwdStrength === pwdRules.length;
 
   // Synchronize modal mode with user session
   useEffect(() => {
@@ -119,7 +119,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
       });
 
       if (signInError) throw signInError;
-
+      
       const desktopNonce = sessionStorage.getItem('aevum_desktop_nonce');
       if (desktopNonce) {
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -239,7 +239,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
     } catch (err) {
       setError(
         err.message ||
-        (isVi ? 'Mã xác thực không đúng hoặc đã hết hạn.' : 'Invalid or expired verification code.')
+          (isVi ? 'Mã xác thực không đúng hoặc đã hết hạn.' : 'Invalid or expired verification code.')
       );
     } finally {
       setLoading(false);
@@ -291,8 +291,8 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
 
       if (resetError) throw resetError;
 
-      setMessage(isVi
-        ? 'Email thiết lập lại mật khẩu đã được gửi.'
+      setMessage(isVi 
+        ? 'Email thiết lập lại mật khẩu đã được gửi.' 
         : 'Password reset email has been sent.'
       );
     } catch (err) {
@@ -309,7 +309,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
     }
     setLoading(true);
     setError('');
-
+    
     try {
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -340,12 +340,12 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
   const isProfileMode = mode === 'profile';
 
   return (
-    <div
+    <div 
       className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto animate-fadeIn font-sans"
       onClick={onClose}
     >
       {/* Outer Modal — Sleek Obsidian Minimalist Card */}
-      <div
+      <div 
         className={`w-full ${isProfileMode ? 'max-w-md' : 'max-w-4xl'} bg-[#07090D] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-3xl flex flex-col md:flex-row overflow-hidden relative text-slate-100 [html[data-theme='light']_&]:text-slate-900 transition-colors duration-200 my-auto`}
         style={{ minHeight: isProfileMode ? 'auto' : '580px' }}
         onClick={(e) => e.stopPropagation()}
@@ -354,12 +354,12 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
         {/* ━━━━━━━ LEFT BRANDING PANEL (MONOCHROME COSMIC HORIZON) ━━━━━━━ */}
         {!isProfileMode && (
           <div className="auth-cosmic-panel hidden md:flex flex-col justify-between w-[44%] shrink-0 relative overflow-hidden bg-[#04060d] border-r border-white/10 p-7 select-none">
-
+            
             {/* Background Earth Image Layer */}
             <div className="absolute inset-0 z-0 pointer-events-none">
-              <img
-                src={earthImg}
-                alt="Earth Horizon"
+              <img 
+                src={earthImg} 
+                alt="Earth Horizon" 
                 className="w-full h-full object-cover object-bottom opacity-75 scale-105 grayscale contrast-125"
               />
               {/* Monochrome gradients */}
@@ -367,7 +367,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
               <div className="absolute inset-0 bg-gradient-to-t from-[#07090D] via-transparent to-transparent" />
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_center,rgba(255,255,255,0.08)_0%,transparent_70%)]" />
               {/* Subtle Monochrome Grid */}
-              <div
+              <div 
                 className="absolute inset-0 opacity-20"
                 style={{
                   backgroundImage: `
@@ -407,7 +407,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
 
         {/* ━━━━━━━ RIGHT FORM PANEL (MONOCHROME OBSIDIAN) ━━━━━━━ */}
         <div className="flex-1 flex flex-col relative z-10 min-w-0 bg-[#07090D] [html[data-theme='light']_&]:bg-white">
-
+          
           {/* Top Titlebar & Controls */}
           <div className="w-full py-4 px-6 sm:px-8 flex items-center justify-between select-none shrink-0 bg-transparent">
             {/* Segmented Mode Switcher (Sign in / Sign up) */}
@@ -416,20 +416,22 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 <button
                   type="button"
                   onClick={() => { setMode('signin'); setError(''); setMessage(''); }}
-                  className={`px-4 py-2 min-h-[40px] rounded-full text-xs font-semibold uppercase tracking-wider transition-colors duration-150 cursor-pointer ${mode === 'signin'
+                  className={`px-4 py-2 min-h-[40px] rounded-full text-xs font-semibold uppercase tracking-wider transition-colors duration-150 cursor-pointer ${
+                    mode === 'signin'
                       ? 'bg-white text-slate-950 [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
                       : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900'
-                    }`}
+                  }`}
                 >
                   {isVi ? 'Đăng nhập' : 'Sign in'}
                 </button>
                 <button
                   type="button"
                   onClick={() => { setMode('signup'); setError(''); setMessage(''); }}
-                  className={`px-4 py-2 min-h-[40px] rounded-full text-xs font-semibold uppercase tracking-wider transition-colors duration-150 cursor-pointer ${mode === 'signup'
+                  className={`px-4 py-2 min-h-[40px] rounded-full text-xs font-semibold uppercase tracking-wider transition-colors duration-150 cursor-pointer ${
+                    mode === 'signup'
                       ? 'bg-white text-slate-950 [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
                       : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900'
-                    }`}
+                  }`}
                 >
                   {isVi ? 'Tạo tài khoản' : 'Sign up'}
                 </button>
@@ -457,7 +459,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
 
           {/* Form Scrollable Area */}
           <div className="flex-1 overflow-y-auto p-6 sm:p-8">
-
+            
             {/* Header Titles */}
             {!isProfileMode && (
               <div className="mb-5">
@@ -500,7 +502,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
             {isProfileMode && user && (() => {
               const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture;
               const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0];
-              const initials = displayName?.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+              const initials = displayName?.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
 
               const tierSlug = (entitlements?.tier || (entitlements?.isPro ? 'pro' : 'community')).toLowerCase();
               return (
@@ -678,10 +680,10 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 >
                   {/* Official Google 4-color SVG */}
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
-                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.29 21.39 7.36 24 12 24z" />
-                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.16 0 9.97 0 12s.46 3.84 1.26 5.42l4.02-3.15z" />
-                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.29 2.61 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.26v3.15C3.29 21.39 7.36 24 12 24z"/>
+                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.26C.46 8.16 0 9.97 0 12s.46 3.84 1.26 5.42l4.02-3.15z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.29 2.61 1.26 6.58l4.02 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
                   </svg>
                   <span>{isVi ? 'Tiếp tục với Google' : 'Continue with Google'}</span>
                 </button>
@@ -781,8 +783,8 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                               background: i < pwdStrength
                                 ? pwdStrength <= 2 ? '#ef4444'
                                   : pwdStrength <= 3 ? '#f59e0b'
-                                    : pwdStrength <= 4 ? '#cbd5e1'
-                                      : '#10b981'
+                                  : pwdStrength <= 4 ? '#cbd5e1'
+                                  : '#10b981'
                                 : 'rgba(255,255,255,0.08)'
                             }}
                           />

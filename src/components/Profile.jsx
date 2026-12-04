@@ -227,7 +227,7 @@ export const Profile = ({
 
   return (
     <div className="relative min-h-screen w-full bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#FFFFFF] text-slate-100 [html[data-theme='light']_&]:text-slate-900 select-text overflow-x-hidden font-sans">
-      
+
       {/* Main Container */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 
@@ -281,7 +281,7 @@ export const Profile = ({
             {/* Identity Card (Transparent Editorial) */}
             <div className="rounded-3xl bg-transparent border border-white/[0.08] [html[data-theme='light']_&]:border-slate-200/80 p-6 sm:p-7 space-y-5">
               <div className="flex flex-col items-center text-center space-y-4">
-                
+
                 {/* Avatar Frame with 3D Squircle */}
                 <div className="relative w-20 h-20 rounded-2xl overflow-hidden flex items-center justify-center shrink-0 border border-white/10 [html[data-theme='light']_&]:border-slate-300 bg-slate-900/60 [html[data-theme='light']_&]:bg-slate-100">
                   {avatarUrl ? (
@@ -301,13 +301,12 @@ export const Profile = ({
                   <p className="text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-500 truncate">{user.email}</p>
 
                   <div className="flex items-center justify-center gap-2 pt-1 flex-wrap select-none">
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-mono font-medium tracking-wider uppercase border ${
-                      tierSlug === 'pioneer'
+                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-[10px] font-mono font-medium tracking-wider uppercase border ${tierSlug === 'pioneer'
                         ? "bg-amber-500/15 [html[data-theme='light']_&]:bg-amber-50 text-amber-400 [html[data-theme='light']_&]:text-amber-700 border-amber-500/35 [html[data-theme='light']_&]:border-amber-300"
                         : tierSlug === 'enterprise'
                           ? "bg-purple-500/15 [html[data-theme='light']_&]:bg-purple-50 text-purple-300 [html[data-theme='light']_&]:text-purple-700 border-purple-500/35 [html[data-theme='light']_&]:border-purple-300"
                           : "bg-white/[0.06] [html[data-theme='light']_&]:bg-slate-100 text-white [html[data-theme='light']_&]:text-slate-900 border-white/10 [html[data-theme='light']_&]:border-slate-200"
-                    }`}>
+                      }`}>
                       {isWaitlist
                         ? 'PRO (BETA WAITLIST)'
                         : isTrial
@@ -600,7 +599,7 @@ export const Profile = ({
                           <span>Facebook</span>
                         </a>
                         <a
-                          href="https://unikorn.vn/p/aevum"
+                          href="https://unikorn.vn/p/aevum-os"
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] [html[data-theme='light']_&]:bg-slate-100 [html[data-theme='light']_&]:hover:bg-slate-200 border border-white/10 [html[data-theme='light']_&]:border-slate-300 text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 transition-colors text-xs font-sans"

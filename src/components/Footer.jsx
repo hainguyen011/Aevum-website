@@ -88,7 +88,7 @@ export const Footer = ({ onNavigate, activeLang }) => {
                 {t.footer.links.openVsx}
               </a>
               <a
-                href="https://unikorn.vn/p/aevum"
+                href="https://unikorn.vn/p/aevum-os"
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Unikorn Product Hunt Page"

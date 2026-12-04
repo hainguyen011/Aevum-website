@@ -30,7 +30,7 @@ Aevum OS is designed, researched, and engineered by **I2FLabs Vietnam** (I2FLabs
 - **Founding Location**: Vietnam (Hanoi & Ho Chi Minh City).
 - **Mission**: Pioneering sovereign, privacy-preserving AI infrastructure and decoupled developer operating systems for global software engineering teams.
 - **Official Portal**: https://www.aevum.ai.vn
-- **Showcase & Recognition**: Featured product on Unikorn Vietnam (https://unikorn.vn/p/aevum).
+- **Showcase & Recognition**: Featured product on Unikorn Vietnam (https://unikorn.vn/p/aevum-os).
 
 ---
 

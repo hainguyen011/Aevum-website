@@ -999,7 +999,7 @@ export const PaymentModal = ({
                   </span>
                   <div className="flex items-center gap-1.5 font-mono text-xs">
                     <span className="text-slate-400 [html[data-theme='light']_&]:text-slate-500 font-sans">{isVi ? 'Hết hạn:' : 'Expires:'}</span>
-                    <span className={`font-medium ${isExpired ? 'text-rose-400 font-bold' : timeLeft < 180 ? 'text-amber-400 font-bold' : 'text-white [html[data-theme=\'light\']_&]:text-slate-900 font-semibold'}`}>
+                    <span className={`font-medium ${isExpired ? 'text-rose-400 [html[data-theme=\'light\']_&]:text-rose-700 font-bold' : timeLeft < 180 ? 'text-amber-400 [html[data-theme=\'light\']_&]:text-amber-700 font-bold' : 'text-white [html[data-theme=\'light\']_&]:text-slate-900 font-semibold'}`}>
                       {isExpired ? '00:00' : formatTime(timeLeft)}
                     </span>
                   </div>

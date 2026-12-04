@@ -34,7 +34,7 @@ export const FrameworkFlow = ({ activeLang }) => {
       <div className="relative flex items-center justify-center bg-transparent py-4 sm:py-8 px-4 sm:px-8 overflow-hidden">
         {/* Subtle glowing ambient backdrop */}
         <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-          <div className="w-[420px] sm:w-[680px] h-[300px] sm:h-[450px] bg-cyan-500/10 rounded-full blur-[140px] -z-10" />
+          <div className="w-[300px] sm:w-[680px] h-[260px] sm:h-[450px] bg-cyan-500/10 rounded-full blur-[140px] -z-10" />
         </div>
 
         <div className="max-w-4xl w-full relative z-10 flex items-center justify-center">

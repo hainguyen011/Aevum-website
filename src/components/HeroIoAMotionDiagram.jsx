@@ -174,12 +174,13 @@ export const HeroIoAMotionDiagram = () => {
     }) => {
       if (alpha <= 0.01) return;
       const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
+      const mobileRatio = width < 460 ? Math.max(0.74, width / 460) : 1;
       ctx.save();
       ctx.globalAlpha = Math.min(1, Math.max(0, alpha));
 
       ctx.translate(x, y);
       ctx.rotate(rotation);
-      ctx.scale(scaleX, scaleY);
+      ctx.scale(scaleX * mobileRatio, scaleY * mobileRatio);
 
       const radius = size * 0.28;
 
@@ -829,7 +830,10 @@ export const HeroIoAMotionDiagram = () => {
 
     return attachCanvasMotionLifecycle({
       canvas,
-      getHeight: () => 440,
+      getHeight: () => {
+        const w = canvas.parentElement?.clientWidth || 500;
+        return w < 460 ? 350 : 440;
+      },
       onDraw: drawFrame,
       threshold: 0.08
     });

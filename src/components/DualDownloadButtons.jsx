@@ -160,7 +160,7 @@ export const DualDownloadButtons = ({
 
         {/* Windows Architecture Popover Menu */}
         {openMenu === 'windows' && (
-          <div className={`absolute ${menuDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} left-0 w-72 rounded-2xl bg-[#0F1118] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 shadow-2xl z-[100] p-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150`}>
+          <div className={`absolute ${menuDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} left-0 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0F1118] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 shadow-2xl z-[100] p-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150`}>
             <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-white/5 [html[data-theme='light']_&]:border-slate-100 flex items-center justify-between">
               <span>Windows Releases</span>
               <span>{downloads?.windows?.version || 'Latest'}</span>
@@ -226,7 +226,7 @@ export const DualDownloadButtons = ({
 
         {/* macOS Architecture Popover Menu */}
         {openMenu === 'mac' && (
-          <div className={`absolute ${menuDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} left-0 w-72 rounded-2xl bg-[#0F1118] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 shadow-2xl z-[100] p-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150`}>
+          <div className={`absolute ${menuDirection === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'} left-0 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0F1118] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 shadow-2xl z-[100] p-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150`}>
             <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-white/5 [html[data-theme='light']_&]:border-slate-100 flex items-center justify-between">
               <span>macOS Releases</span>
               <span>{downloads?.mac?.version || 'Latest'}</span>

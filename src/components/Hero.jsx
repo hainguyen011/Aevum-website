@@ -74,7 +74,7 @@ export const Hero = ({ onNavigate, onOpenTrialModal, activeLang = 'vi' }) => {
           </div>
 
           {/* ── RIGHT COLUMN: HERO PIXEL AGENT COMPANION CANVAS ── */}
-          <div className="lg:col-span-6 min-h-[480px] sm:min-h-[520px] flex items-center justify-center relative select-none">
+          <div className="lg:col-span-6 min-h-[340px] sm:min-h-[460px] lg:min-h-[520px] flex items-center justify-center relative select-none">
             <HeroCompanionMotion activeLang={activeLang} />
           </div>
 

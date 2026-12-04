@@ -567,7 +567,7 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
       case 'resolved':
         return <span className="inline-flex items-center gap-1.5 text-xs px-3 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-sans font-semibold"><CheckCircle2 size={12} /> {isVi ? 'Đã giải quyết' : 'Resolved'}</span>;
       case 'in_progress':
-        return <span className="inline-flex items-center gap-1.5 text-xs px-3 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 font-sans font-semibold"><Clock size={12} /> {isVi ? 'Đang xử lý' : 'In Progress'}</span>;
+        return <span className="inline-flex items-center gap-1.5 text-xs px-3 py-0.5 rounded-full bg-amber-500/10 [html[data-theme='light']_&]:bg-amber-50 text-amber-400 [html[data-theme='light']_&]:text-amber-800 border border-amber-500/30 [html[data-theme='light']_&]:border-amber-500/40 font-sans font-semibold"><Clock size={12} /> {isVi ? 'Đang xử lý' : 'In Progress'}</span>;
       default:
         return null;
     }
@@ -577,8 +577,8 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
     <div id="discussions" className="w-full bg-[#07090D] [html[data-theme='light']_&]:bg-[#F8FAFC] text-slate-100 [html[data-theme='light']_&]:text-slate-800 min-h-[calc(100vh-73px)] font-sans text-left relative flex flex-col">
 
       {/* Full-width Terminal Header Bar */}
-      <div className="w-full border-b border-white/5 [html[data-theme='light']_&]:border-slate-200/80 py-4 px-6 lg:px-10 bg-[#07090D] [html[data-theme='light']_&]:bg-white relative z-10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-500 font-sans">
+      <div className="w-full border-b border-white/5 [html[data-theme='light']_&]:border-slate-200/80 py-3.5 sm:py-4 px-4 sm:px-6 lg:px-10 bg-[#07090D] [html[data-theme='light']_&]:bg-white relative z-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 text-xs text-slate-400 [html[data-theme='light']_&]:text-slate-500 font-sans">
           <div className="flex items-center gap-3">
             <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-mono font-bold tracking-wider uppercase text-xs">AEVUM TTY DISCUSSIONS SHELL v1.0.0</span>
           </div>
@@ -592,12 +592,12 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
       <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch relative z-10 w-full text-left font-sans flex-1 min-h-[500px] border-b border-white/5 [html[data-theme='light']_&]:border-slate-200/80">
 
         {/* ── LEFT COLUMN: Discussions Feed & Controls (7 cols with right vertical border) ── */}
-        <div className="lg:col-span-7 space-y-6 font-sans lg:border-r border-b lg:border-b-0 border-white/5 [html[data-theme='light']_&]:border-slate-200/80 px-6 lg:px-10 py-8 h-full">
+        <div className="lg:col-span-7 space-y-6 font-sans lg:border-r border-b lg:border-b-0 border-white/5 [html[data-theme='light']_&]:border-slate-200/80 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 h-full">
 
           {/* Feed Header & Control Bar */}
           <div className="space-y-4">
             {/* LOCATION Breadcrumb & New Discussion Button */}
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 text-xs sm:text-sm font-sans font-semibold tracking-wide uppercase">
                 <span className="text-slate-400 [html[data-theme='light']_&]:text-slate-500">LOCATION:</span>
                 <span className="text-slate-200 [html[data-theme='light']_&]:text-slate-800">~/DISCUSSIONS</span>
@@ -606,7 +606,7 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
               {/* New Discussion Button - Flat Pill */}
               <button
                 onClick={handleOpenCreateModal}
-                className="h-9 px-5 bg-white text-black hover:bg-slate-100 [html[data-theme='light']_&]:bg-[#0F172A] [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-[#1E293B] rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium font-sans transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-[0.98] select-none shadow-sm"
+                className="min-h-[44px] sm:min-h-[38px] px-4 sm:px-5 bg-white text-black hover:bg-slate-100 [html[data-theme='light']_&]:bg-[#0F172A] [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-[#1E293B] rounded-full flex items-center gap-2 text-xs sm:text-sm font-medium font-sans transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-[0.98] select-none shadow-sm"
               >
                 <Plus size={15} />
                 <span>{isVi ? 'Tạo Thảo Luận' : 'New Discussion'}</span>
@@ -614,52 +614,54 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
             </div>
 
             {/* Mini Compact Filter Bar (Flat Pill Uniform Height) */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 pt-1">
 
               {/* Left Group: Search Input + Category Pills */}
-              <div className="flex items-center gap-2.5 flex-wrap flex-1">
+              <div className="flex items-center gap-2.5 flex-wrap flex-1 min-w-0">
                 {/* Search Input - Pill */}
-                <div className="relative min-w-[200px] flex-1 sm:flex-none sm:w-64 h-9 flex items-center">
+                <div className="relative w-full sm:w-64 h-11 sm:h-9 flex items-center">
                   <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={isVi ? 'Tìm kiếm bài viết...' : 'Search discussions...'}
-                    className="w-full h-9 bg-[#07080e] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 focus:border-white/30 [html[data-theme='light']_&]:focus:border-slate-400 rounded-full pl-9 pr-3 text-sm text-slate-200 [html[data-theme='light']_&]:text-slate-800 placeholder-slate-500 [html[data-theme='light']_&]:placeholder-slate-400 outline-none font-sans transition-all flex items-center"
+                    className="w-full h-11 sm:h-9 bg-[#07080e] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 focus:border-white/30 [html[data-theme='light']_&]:focus:border-slate-400 rounded-full pl-9 pr-3 text-sm text-slate-200 [html[data-theme='light']_&]:text-slate-800 placeholder-slate-500 [html[data-theme='light']_&]:placeholder-slate-400 outline-none font-sans transition-all flex items-center"
                   />
                 </div>
 
                 {/* Category Filter Tabs - Flat Pill */}
-                <div className="flex items-center gap-1 bg-[#07080e] [html[data-theme='light']_&]:bg-slate-100/80 border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-full p-1 font-sans text-xs sm:text-sm h-9 box-border">
-                  {[
-                    { id: 'all', label: isVi ? 'Tất cả' : 'All' },
-                    { id: 'bug', label: isVi ? 'Lỗi' : 'Bugs' },
-                    { id: 'feature', label: isVi ? 'Ý tưởng' : 'Ideas' },
-                    { id: 'feedback', label: isVi ? 'Góp ý' : 'Feedback' }
-                  ].map(tab => (
-                    <button
-                      key={tab.id}
-                      onClick={() => setSelectedType(tab.id)}
-                      className={`h-full px-3.5 rounded-full flex items-center justify-center text-center whitespace-nowrap transition-all duration-200 cursor-pointer font-medium ${selectedType === tab.id
-                        ? 'bg-white text-black [html[data-theme=\'light\']_&]:bg-[#0F172A] [html[data-theme=\'light\']_&]:text-white font-semibold shadow-xs'
-                        : 'text-slate-400 hover:text-white [html[data-theme=\'light\']_&]:text-slate-600 [html[data-theme=\'light\']_&]:hover:text-slate-900'
-                        }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
+                <div className="max-w-full overflow-x-auto no-scrollbar sm:overflow-visible sm:shrink-0">
+                  <div className="inline-flex items-center gap-1 bg-[#07080e] [html[data-theme='light']_&]:bg-slate-100/80 border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-full p-1 font-sans text-xs sm:text-sm min-h-[44px] sm:min-h-[36px] box-border shrink-0">
+                    {[
+                      { id: 'all', label: isVi ? 'Tất cả' : 'All' },
+                      { id: 'bug', label: isVi ? 'Lỗi' : 'Bugs' },
+                      { id: 'feature', label: isVi ? 'Ý tưởng' : 'Ideas' },
+                      { id: 'feedback', label: isVi ? 'Góp ý' : 'Feedback' }
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        onClick={() => setSelectedType(tab.id)}
+                        className={`min-h-[36px] sm:min-h-[28px] px-3.5 rounded-full flex items-center justify-center text-center whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer font-medium ${selectedType === tab.id
+                          ? 'bg-white text-black [html[data-theme=\'light\']_&]:bg-[#0F172A] [html[data-theme=\'light\']_&]:text-white font-semibold shadow-xs'
+                          : 'text-slate-400 hover:text-white [html[data-theme=\'light\']_&]:text-slate-600 [html[data-theme=\'light\']_&]:hover:text-slate-900'
+                          }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
               {/* Right Group: Version Select Dropdown */}
-              <div className="min-w-[150px] sm:min-w-[180px]">
+              <div className="w-full sm:w-auto min-w-[150px] sm:min-w-[180px]">
                 <CustomSelect
                   options={versionFilterOptions}
                   value={selectedVersion}
                   onChange={(val) => setSelectedVersion(val)}
-                  className="h-9 text-xs sm:text-sm"
-                  buttonClassName="h-9 py-0 px-3.5 text-xs sm:text-sm text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-900 font-sans flex items-center justify-between rounded-full"
+                  className="h-11 sm:h-9 text-xs sm:text-sm"
+                  buttonClassName="h-11 sm:h-9 py-0 px-3.5 text-xs sm:text-sm text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-900 font-sans flex items-center justify-between rounded-full"
                 />
               </div>
 
@@ -909,7 +911,7 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
                         <button
                           type="button"
                           onClick={() => setDetailDiscussionId(item.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-medium bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 [html[data-theme=\'light\']_&]:bg-slate-100 [html[data-theme=\'light\']_&]:text-slate-700 [html[data-theme=\'light\']_&]:border-slate-200 [html[data-theme=\'light\']_&]:hover:bg-slate-200/80 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-full text-xs font-sans font-medium bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 border border-white/10 hover:border-white/20 [html[data-theme=\'light\']_&]:bg-slate-100 [html[data-theme=\'light\']_&]:text-slate-700 [html[data-theme=\'light\']_&]:border-slate-200 [html[data-theme=\'light\']_&]:hover:bg-slate-200/80 transition-all cursor-pointer"
                           title={isVi ? 'Xem bình luận' : 'View comments'}
                         >
                           <MessageSquare size={13} />
@@ -921,7 +923,7 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
                       <button
                         type="button"
                         onClick={() => setDetailDiscussionId(item.id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-500 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer group/btn"
+                        className="inline-flex items-center gap-1.5 min-h-[38px] text-xs font-medium text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-500 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer group/btn"
                       >
                         <span>{isVi ? 'Xem chi tiết' : 'View details'}</span>
                         <ArrowRight size={13} className="group-hover/btn:translate-x-0.5 transition-transform" />
@@ -975,7 +977,7 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
               <label className="block text-xs sm:text-sm font-semibold text-slate-300 [html[data-theme='light']_&]:text-slate-700 mb-1.5 font-sans">
                 Category:
               </label>
-              <div className="grid grid-cols-3 gap-1 bg-[#07090D] [html[data-theme='light']_&]:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-md p-0.5 h-9 items-center">
+              <div className="grid grid-cols-3 gap-1 bg-[#07090D] [html[data-theme='light']_&]:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-md p-0.5 h-11 sm:h-9 items-center">
                 {[
                   { id: 'bug', label: isVi ? 'Báo Lỗi' : 'Bug' },
                   { id: 'feature', label: isVi ? 'Ý Tưởng' : 'Feature' },
@@ -1342,13 +1344,16 @@ export function Discussions({ activeLang, user, userProfile, onOpenAuthModal, in
 
       {/* ── ANTI-SPAM FLOATING NOTIFICATION TOAST ── */}
       {spamToast.show && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-xl bg-[#0b0d14]/95 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md border border-red-500/30 text-white [html[data-theme='light']_&]:text-slate-900 shadow-2xl font-sans text-xs sm:text-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <AlertCircle size={16} className="text-red-400 shrink-0" />
-          <span className="font-medium text-slate-200 [html[data-theme='light']_&]:text-slate-800">{spamToast.message}</span>
+        <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto sm:right-6 z-50 flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#0b0d14]/95 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md border border-red-500/30 text-white [html[data-theme='light']_&]:text-slate-900 shadow-2xl font-sans text-xs sm:text-sm animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center gap-3 min-w-0">
+            <AlertCircle size={16} className="text-red-400 shrink-0" />
+            <span className="font-medium text-slate-200 [html[data-theme='light']_&]:text-slate-800">{spamToast.message}</span>
+          </div>
           <button
             type="button"
             onClick={() => setSpamToast({ show: false, message: '' })}
-            className="ml-2 text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 cursor-pointer p-0.5 rounded"
+            aria-label={isVi ? 'Đóng thông báo' : 'Dismiss notification'}
+            className="ml-1 min-w-[36px] min-h-[36px] flex items-center justify-center text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 cursor-pointer rounded-lg shrink-0"
           >
             <X size={14} />
           </button>

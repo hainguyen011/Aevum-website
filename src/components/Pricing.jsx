@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Breadcrumb } from './ui/Breadcrumb';
 import {
   Check,
   X,
@@ -29,6 +30,10 @@ export const Pricing = ({
   const [billingCycle, setBillingCycle] = useState('monthly'); // 'monthly' | 'yearly'
   const [openFaq, setOpenFaq] = useState(0); // 1st FAQ open by default
   const [showMatrix, setShowMatrix] = useState(false); // Meta System-Card Progressive Disclosure
+  const [expandedMobileTiers, setExpandedMobileTiers] = useState({});
+  const toggleMobileTierFeatures = (tierId) => {
+    setExpandedMobileTiers((prev) => ({ ...prev, [tierId]: !prev[tierId] }));
+  };
   const isVi = activeLang === 'vi';
 
   const faqs = [
@@ -85,11 +90,28 @@ export const Pricing = ({
   return (
     <div id="pricing" className="pricing-section bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#F8FAFC] text-slate-100 [html[data-theme='light']_&]:text-slate-900 transition-colors">
 
-      {/* ── 1. SECTION HEADER (ALIGN LEFT & SINGLE-LINE TITLE) ── */}
-      <div className="p-6 sm:p-10 lg:p-14 bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#F8FAFC] relative flex flex-col md:flex-row md:items-end justify-between gap-6">
+      {/* ── 1. SECTION HEADER (UNIFIED max-w-6xl RAIL) ── */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-12 pb-5 sm:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
 
         {/* Left Side: Tag + Title + Subtitle */}
         <div className="text-left space-y-1.5 max-w-2xl">
+          {showDetails && (
+            <Breadcrumb
+              items={[
+                {
+                  label: isVi ? 'Trang chủ' : 'Home',
+                  href: '/',
+                  isBack: true,
+                  onClick: () => onNavigate && onNavigate('landing'),
+                },
+                {
+                  label: isVi ? 'Bảng giá' : 'Pricing',
+                  active: true,
+                },
+              ]}
+              className="mb-3"
+            />
+          )}
           <span className="text-xs sm:text-[13px] font-sans text-white [html[data-theme='light']_&]:text-slate-900 font-semibold tracking-widest uppercase block">
             {isVi ? 'AEVUM OS v2.0 • ĐỒNG HÀNH CÙNG BUILDER' : 'AEVUM OS v2.0 • EMPOWERING BUILDERS'}
           </span>
@@ -112,14 +134,14 @@ export const Pricing = ({
             </h2>
           )}
 
-          <p className="text-slate-300 [html[data-theme='light']_&]:text-slate-600 text-base font-normal leading-[1.7] pt-1">
+          <p className="text-slate-300 [html[data-theme='light']_&]:text-slate-600 text-sm sm:text-base font-normal leading-relaxed pt-0.5">
             {isVi
-              ? 'Khởi đầu miễn phí trọn đời trên máy của bạn. Nâng cấp lên Pro v2.0 với Live Voice Cộng Sinh & CoW Sandbox, hoặc bứt phá tối đa cùng Pioneer Ultra.'
-              : 'Start 100% free locally forever. Upgrade to Pro v2.0 for Symbiotic Live Voice & CoW Sandbox, or unlock full swarm autonomy with Pioneer Ultra.'}
+              ? 'Miễn phí trọn đời khi chạy cục bộ. Nâng cấp Pro v2.0 để mở khóa Live Voice, CoW Sandbox hoặc tự trị cùng Pioneer Ultra.'
+              : 'Free locally forever. Upgrade to Pro v2.0 for Symbiotic Live Voice & CoW Sandbox, or unlock full autonomy with Pioneer Ultra.'}
           </p>
 
           {!showDetails && (
-            <div className="pt-3.5">
+            <div className="pt-2.5 sm:pt-3">
               <button
                 onClick={() => {
                   if (onNavigate) {
@@ -127,9 +149,9 @@ export const Pricing = ({
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }
                 }}
-                className="pricing-details-btn inline-flex items-center gap-2 px-5 py-3 min-h-[48px] rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] [html[data-theme='light']_&]:bg-slate-100 [html[data-theme='light']_&]:border-slate-300 [html[data-theme='light']_&]:hover:bg-slate-200 text-white [html[data-theme='light']_&]:text-slate-900 font-mono text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                className="pricing-details-btn inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 min-h-[42px] sm:min-h-[44px] rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] [html[data-theme='light']_&]:bg-slate-100 [html[data-theme='light']_&]:border-slate-300 [html[data-theme='light']_&]:hover:bg-slate-200 text-white [html[data-theme='light']_&]:text-slate-900 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors"
               >
-                <span>{isVi ? 'Xem so sánh tính năng chi tiết & FAQ' : 'Compare Detailed Features & FAQ'}</span>
+                <span>{isVi ? 'Xem so sánh chi tiết & FAQ' : 'Compare Detailed Features & FAQ'}</span>
                 <ArrowRight size={14} className="stroke-[2.5]" />
               </button>
             </div>
@@ -137,7 +159,7 @@ export const Pricing = ({
         </div>
 
         {/* Right Side: Fixed-Width Zero-Jitter Segmented Switcher */}
-        <div className="relative inline-grid grid-cols-2 w-[248px] p-1 rounded-lg border border-white/10 [html[data-theme='light']_&]:border-slate-300/80 bg-white/[0.03] [html[data-theme='light']_&]:bg-slate-200/70 shrink-0 self-start md:self-end select-none">
+        <div className="relative inline-grid grid-cols-2 w-full sm:w-[248px] p-1 rounded-lg border border-white/10 [html[data-theme='light']_&]:border-slate-300/80 bg-white/[0.03] [html[data-theme='light']_&]:bg-slate-200/70 shrink-0 self-start md:self-end select-none">
           {/* Sliding Pill Indicator */}
           <div
             className={`pricing-switch-pill absolute top-1 bottom-1 rounded-md transition-all duration-200 ease-out shadow-sm ${billingCycle === 'monthly'
@@ -148,7 +170,7 @@ export const Pricing = ({
 
           <button
             onClick={() => setBillingCycle('monthly')}
-            className={`relative z-10 py-1.5 text-center text-xs font-mono font-bold transition-colors cursor-pointer ${billingCycle === 'monthly'
+            className={`relative z-10 min-h-[40px] py-2 text-center text-xs font-mono font-bold transition-colors cursor-pointer ${billingCycle === 'monthly'
               ? 'pricing-switch-btn-active font-extrabold'
               : 'pricing-switch-btn-inactive'
               }`}
@@ -158,7 +180,7 @@ export const Pricing = ({
 
           <button
             onClick={() => setBillingCycle('yearly')}
-            className={`relative z-10 py-1.5 flex items-center justify-center gap-1.5 text-xs font-mono font-bold transition-colors cursor-pointer ${billingCycle === 'yearly'
+            className={`relative z-10 min-h-[40px] py-2 flex items-center justify-center gap-1.5 text-xs font-mono font-bold transition-colors cursor-pointer ${billingCycle === 'yearly'
               ? 'pricing-switch-btn-active font-extrabold'
               : 'pricing-switch-btn-inactive'
               }`}
@@ -175,39 +197,39 @@ export const Pricing = ({
       </div>
 
       {/* ── 2. THREE-COLUMN SELF-SERVE GRID (COMMUNITY | PRO v2.0 | PIONEER ULTRA) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-0 max-w-6xl mx-auto items-stretch pt-8 pb-6 px-4 sm:px-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-0 max-w-6xl mx-auto items-stretch pt-2 pb-5 px-4 sm:px-6">
 
         {/* COLUMN 1: COMMUNITY TIER */}
-        <div className="pricing-card-subtle relative z-10 p-7 sm:p-9 space-y-6 flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 [html[data-theme='light']_&]:border-slate-200/90 [html[data-theme='light']_&]:bg-white [html[data-theme='light']_&]:shadow-lg lg:mr-[-14px] lg:my-3 lg:pr-10 bg-[#0A0B0F]">
+        <div className="pricing-card-subtle relative z-10 p-5 sm:p-7 space-y-4 flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-white/10 [html[data-theme='light']_&]:border-slate-200/90 [html[data-theme='light']_&]:bg-white [html[data-theme='light']_&]:shadow-lg lg:mr-[-14px] lg:my-2.5 lg:pr-9 bg-[#0A0B0F]">
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0">
             <div className="pricing-card-gradient pricing-gradient-layer absolute inset-0" />
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 [html[data-theme='light']_&]:via-slate-200 to-transparent z-10" />
           </div>
 
           <div className="relative z-10">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-mono font-bold text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase tracking-widest">
-                {isVi ? 'DÀNH CHO CÁ NHÂN' : 'FOR INDIVIDUALS'}
+            <div className="flex justify-between items-center gap-2 mb-1.5">
+              <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase tracking-wider whitespace-nowrap truncate">
+                {isVi ? 'CÁ NHÂN' : 'INDIVIDUAL'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full border border-white/10 [html[data-theme='light']_&]:border-slate-300/80 bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 text-xs font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-600 shrink-0 font-medium">
+              <span className="px-2 py-0.5 rounded-full border border-white/10 [html[data-theme='light']_&]:border-slate-300/80 bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 text-[10px] sm:text-[11px] font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-600 shrink-0 font-medium whitespace-nowrap">
                 {isVi ? 'MIỄN PHÍ TRỌN ĐỜI' : 'FREE FOREVER'}
               </span>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display mb-1">
+            <h3 className="text-lg sm:text-xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display mb-1">
               Aevum Community
             </h3>
 
-            <p className="text-sm sm:text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 min-h-[48px] leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-slate-300 [html[data-theme='light']_&]:text-slate-600 sm:min-h-[40px] leading-snug">
               {isVi
-                ? 'Chạy 100% trên máy bạn, miễn phí trọn đời. Gắn API Key riêng và giữ kín tuyệt đối mọi dữ liệu.'
-                : 'Runs 100% locally on your machine, free forever. Use your own API keys with total data privacy.'}
+                ? 'Chạy 100% cục bộ trên máy bạn, giữ kín tuyệt đối mọi dữ liệu.'
+                : 'Runs 100% locally on your machine with full source privacy.'}
             </p>
 
             {/* Price */}
-            <div className="my-5 min-h-[56px] flex flex-col justify-start">
+            <div className="my-3.5 sm:my-4 flex flex-col justify-start">
               <div className="flex items-baseline gap-1.5 flex-nowrap">
-                <span className="text-2xl sm:text-3xl font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
+                <span className="text-2xl sm:text-[26px] font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
                   0 VNĐ
                 </span>
                 <span className="text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-500 font-mono whitespace-nowrap">
@@ -215,59 +237,69 @@ export const Pricing = ({
                 </span>
               </div>
               <div className="pricing-sub-community pl-2 mt-1.5 py-0.5">
-                <span className="text-xs font-mono block whitespace-nowrap leading-none font-normal text-slate-400 [html[data-theme='light']_&]:text-slate-500">
-                  {isVi ? '1 máy trạm • Tự do gắn Key (Gemini, Claude, GPT, Ollama)' : '1 workstation • Bring any Key (Gemini, Claude, GPT, Ollama)'}
+                <span className="text-[11px] font-mono block leading-snug font-normal text-slate-400 [html[data-theme='light']_&]:text-slate-500">
+                  {isVi ? '1 máy trạm • Tự do gắn Key (BYOK)' : '1 PC • Bring Your Own Key'}
                 </span>
               </div>
             </div>
 
             {/* Feature List */}
-            <div className="space-y-3 mb-6">
-              <div className="text-xs font-mono font-medium tracking-wider text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase">
+            <div className="space-y-2 mb-2 sm:mb-4">
+              <div className="text-[10.5px] font-mono font-medium tracking-wider text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase">
                 {isVi ? 'TÍNH NĂNG CỐT LÕI' : 'CORE CAPABILITIES'}
               </div>
-              <div className="space-y-2.5 text-sm font-sans text-slate-300 [html[data-theme='light']_&]:text-slate-700">
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-1" />
-                  <span>{isVi ? 'Chạy 100% cục bộ, không gửi mã nguồn ra ngoài (MCP)' : '100% Local-First runtime, zero source code leaks (MCP)'}</span>
+              <div className="space-y-1.5 text-[12.5px] sm:text-[13px] font-sans text-slate-300 [html[data-theme='light']_&]:text-slate-700 leading-snug">
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-0.5" />
+                  <span>{isVi ? 'Chạy 100% Local-First (MCP), bảo mật code' : '100% Local-First runtime (MCP), zero leaks'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-1" />
-                  <span>{isVi ? 'Bộ nhớ dự án thông minh & Quy hoạch chuẩn O-DDD' : 'Smart project memory & O-DDD architecture guardrails'}</span>
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-0.5" />
+                  <span>{isVi ? 'Bộ nhớ dự án & Quy hoạch kiến trúc O-DDD' : 'Project memory & O-DDD guardrails'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-1" />
-                  <span>{isVi ? '1 Cộng sự AI đồng hành 1-1 ngay trong trình soạn thảo' : '1-on-1 AI Companion embedded right in your workspace'}</span>
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-0.5" />
+                  <span>{isVi ? '1 Cộng sự AI đồng hành trực tiếp trong IDE' : '1-on-1 AI Companion in workspace'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-1" />
-                  <span>{isVi ? 'Không giới hạn API Key riêng & chạy mô hình Ollama offline' : 'Unlimited personal API keys & offline Ollama models'}</span>
-                </p>
-                <p className="flex items-start gap-2.5 text-slate-400 [html[data-theme='light']_&]:text-slate-400 opacity-60">
-                  <X size={14} className="text-slate-500 [html[data-theme='light']_&]:text-slate-400 shrink-0 mt-1" />
-                  <span className="line-through [html[data-theme='light']_&]:text-slate-400">{isVi ? 'Nói chuyện trực tiếp (Live Voice) & Hộp cát hoàn tác 0ms' : 'Symbiotic Live Voice & 0ms Rollback Sandbox'}</span>
-                </p>
-                <p className="flex items-start gap-2.5 text-slate-400 [html[data-theme='light']_&]:text-slate-400 opacity-60">
-                  <X size={14} className="text-slate-500 [html[data-theme='light']_&]:text-slate-400 shrink-0 mt-1" />
-                  <span className="line-through [html[data-theme='light']_&]:text-slate-400">{isVi ? 'Biệt đội nhiều AI làm việc song song & Đồng bộ Cloud' : 'Multi-Agent Squad & Cloud Sync'}</span>
-                </p>
+                <div className={expandedMobileTiers.community ? 'space-y-1.5' : 'hidden sm:block sm:space-y-1.5'}>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-white/80 [html[data-theme='light']_&]:text-slate-700 shrink-0 stroke-[2] mt-0.5" />
+                    <span>{isVi ? 'Không giới hạn API Key & chạy Ollama offline' : 'Unlimited API Keys & offline Ollama'}</span>
+                  </p>
+                  <p className="flex items-start gap-2 text-slate-400 [html[data-theme='light']_&]:text-slate-400 opacity-60">
+                    <X size={13} className="text-slate-500 [html[data-theme='light']_&]:text-slate-400 shrink-0 mt-0.5" />
+                    <span className="line-through [html[data-theme='light']_&]:text-slate-400">{isVi ? 'Live Voice & Hộp cát hoàn tác 0ms' : 'Live Voice & 0ms Rollback Sandbox'}</span>
+                  </p>
+                  <p className="flex items-start gap-2 text-slate-400 [html[data-theme='light']_&]:text-slate-400 opacity-60">
+                    <X size={13} className="text-slate-500 [html[data-theme='light']_&]:text-slate-400 shrink-0 mt-0.5" />
+                    <span className="line-through [html[data-theme='light']_&]:text-slate-400">{isVi ? 'Biệt đội nhiều AI & Đồng bộ Cloud' : 'Multi-Agent Squad & Cloud Sync'}</span>
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => toggleMobileTierFeatures('community')}
+                className="sm:hidden inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 pt-1 cursor-pointer"
+              >
+                <span>{expandedMobileTiers.community ? (isVi ? 'Thu gọn' : 'Show less') : (isVi ? 'Xem thêm 3 mục' : '+3 more')}</span>
+                <ChevronDown size={12} className={`transition-transform duration-200 ${expandedMobileTiers.community ? 'rotate-180' : ''}`} />
+              </button>
             </div>
           </div>
 
           <div className="relative z-10">
             <button
               onClick={onOpenTrialModal}
-              className="pricing-btn-community w-full min-h-[48px] py-3.5 px-4 rounded-full font-mono text-xs font-medium uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+              className="pricing-btn-community w-full min-h-[44px] py-2.5 px-4 rounded-full font-mono text-[11px] sm:text-xs font-medium uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
             >
-              <span className="whitespace-nowrap">{isVi ? 'Tải Về & Dùng Ngay' : 'Download & Get Started'}</span>
-              <ArrowRight size={14} className="text-slate-300 [html[data-theme='light']_&]:text-slate-800 shrink-0" />
+              <span className="whitespace-nowrap">{isVi ? 'Tải Về & Dùng Ngay' : 'Download & Start'}</span>
+              <ArrowRight size={13} className="text-slate-300 [html[data-theme='light']_&]:text-slate-800 shrink-0" />
             </button>
           </div>
         </div>
 
         {/* COLUMN 2: AEVUM PRO v2.0 (PROMINENT CENTER LAYER) */}
-        <div className="pricing-pro-column relative z-20 p-7 sm:p-9 space-y-6 flex flex-col justify-between overflow-hidden lg:-my-1 rounded-2xl sm:rounded-3xl border border-white/25 [html[data-theme='light']_&]:border-slate-300 [html[data-theme='light']_&]:bg-white [html[data-theme='light']_&]:shadow-2xl [html[data-theme='light']_&]:shadow-slate-900/10 bg-[#0A0B0F]">
+        <div className="pricing-pro-column relative z-20 p-5 sm:p-7 space-y-4 flex flex-col justify-between overflow-hidden lg:-my-1 rounded-2xl sm:rounded-3xl border border-white/25 [html[data-theme='light']_&]:border-slate-300 [html[data-theme='light']_&]:bg-white [html[data-theme='light']_&]:shadow-2xl [html[data-theme='light']_&]:shadow-slate-900/10 bg-[#0A0B0F]">
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0">
             <div className="pricing-card-gradient pricing-gradient-layer absolute inset-0" />
             <div
@@ -281,29 +313,29 @@ export const Pricing = ({
           </div>
 
           <div className="relative z-10">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-mono font-bold text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase tracking-widest">
-                {isVi ? 'BUILDER CHUYÊN NGHIỆP' : 'PRO BUILDERS'}
+            <div className="flex justify-between items-center gap-2 mb-1.5">
+              <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase tracking-wider whitespace-nowrap truncate">
+                {isVi ? 'PRO BUILDER' : 'PRO BUILDERS'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full border border-white/20 [html[data-theme='light']_&]:border-slate-300 bg-white/10 [html[data-theme='light']_&]:bg-slate-100 text-xs font-mono text-white [html[data-theme='light']_&]:text-slate-900 font-bold shrink-0">
+              <span className="px-2 py-0.5 rounded-full border border-white/20 [html[data-theme='light']_&]:border-slate-300 bg-white/10 [html[data-theme='light']_&]:bg-slate-100 text-[10px] sm:text-[11px] font-mono text-white [html[data-theme='light']_&]:text-slate-900 font-bold shrink-0 whitespace-nowrap">
                 {isVi ? 'PHỔ BIẾN NHẤT' : 'MOST POPULAR'}
               </span>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display flex items-center gap-2 mb-1">
+            <h3 className="text-lg sm:text-xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display flex items-center gap-1.5 mb-1">
               <span>Aevum Pro</span>
-              <Zap size={18} className="text-white [html[data-theme='light']_&]:text-slate-800 fill-white/20 [html[data-theme='light']_&]:fill-slate-200 shrink-0" />
+              <Zap size={16} className="text-white [html[data-theme='light']_&]:text-slate-800 fill-white/20 [html[data-theme='light']_&]:fill-slate-200 shrink-0" />
             </h3>
 
-            <p className="text-sm sm:text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 min-h-[48px] leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-slate-300 [html[data-theme='light']_&]:text-slate-600 sm:min-h-[40px] leading-snug">
               {isVi
-                ? 'Code bằng giọng nói tự nhiên, thử nghiệm an toàn hoàn tác 0ms & điều phối biệt đội 6 AI.'
-                : 'Code naturally by voice, test safely with 0ms rollback & orchestrate a 6-Agent squad.'}
+                ? 'Code bằng giọng nói, hoàn tác 0ms & điều phối biệt đội 6 AI.'
+                : 'Voice-driven coding, 0ms rollback sandbox & 6-Agent squad.'}
             </p>
 
             {/* Price (Launch Promo Discount Anchor) */}
-            <div className="my-5 min-h-[68px] flex flex-col justify-start">
-              <div className="flex items-center gap-2 mb-1">
+            <div className="my-3.5 sm:my-4 flex flex-col justify-start">
+              <div className="flex items-center gap-2 mb-0.5">
                 <span className="text-xs font-mono text-slate-400 [html[data-theme='light']_&]:text-slate-500 line-through">
                   {billingCycle === 'monthly' ? '249.000 VNĐ' : '2.388.000 VNĐ'}
                 </span>
@@ -314,7 +346,7 @@ export const Pricing = ({
               <div className="flex items-baseline gap-1.5 flex-nowrap">
                 {billingCycle === 'monthly' ? (
                   <>
-                    <span className="text-2xl sm:text-3xl font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
+                    <span className="text-2xl sm:text-[26px] font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
                       199.000 VNĐ
                     </span>
                     <span className="text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-500 font-mono whitespace-nowrap">
@@ -323,7 +355,7 @@ export const Pricing = ({
                   </>
                 ) : (
                   <>
-                    <span className="text-2xl sm:text-3xl font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
+                    <span className="text-2xl sm:text-[26px] font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
                       1.890.000 VNĐ
                     </span>
                     <span className="text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-500 font-mono whitespace-nowrap">
@@ -333,81 +365,89 @@ export const Pricing = ({
                 )}
               </div>
               <div className="pricing-sub-pro pl-2 mt-1.5 py-0.5">
-                <span className="text-xs font-mono font-medium text-slate-200 [html[data-theme='light']_&]:text-slate-700 block whitespace-nowrap leading-none">
+                <span className="text-[11px] font-mono font-medium text-slate-200 [html[data-theme='light']_&]:text-slate-700 block leading-snug">
                   {billingCycle === 'monthly'
-                    ? (isVi ? 'Tặng 30 ngày dùng thử PRO — Không cần thẻ' : '30-day free PRO trial — No card required')
-                    : (isVi ? 'Chỉ ~157k/tháng • 5 máy trạm • 0đ phụ phí token' : 'Only ~157k/mo • 5 PCs • Zero token markup')}
+                    ? (isVi ? '30 ngày dùng thử PRO • Không cần thẻ' : '30-day free PRO trial • No card required')
+                    : (isVi ? '~157k/tháng • 5 máy • 0đ phụ phí token' : '~157k/mo • 5 PCs • Zero token markup')}
                 </span>
               </div>
             </div>
 
             {/* Pro v2.0 Superpowers List */}
-            <div className="space-y-3 mb-6">
-              <div className="text-xs font-mono font-medium tracking-wider text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase">
-                {isVi ? 'ĐẶC QUYỀN PRO v2.0' : 'PRO v2.0 SUPERPOWERS'}
+            <div className="space-y-2 mb-2 sm:mb-4">
+              <div className="text-[10.5px] font-mono font-medium tracking-wider text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase">
+                {isVi ? 'ĐẶC QUYỀN PRO v2.0' : 'PRO v2.0 HIGHLIGHTS'}
               </div>
-              <div className="space-y-2.5 text-sm font-sans text-slate-200 [html[data-theme='light']_&]:text-slate-700">
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-1" />
+              <div className="space-y-1.5 text-[12.5px] sm:text-[13px] font-sans text-slate-200 [html[data-theme='light']_&]:text-slate-700 leading-snug">
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-0.5" />
                   <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium">
-                    {isVi ? 'Nói chuyện với AI để code & duyệt sửa an toàn (Live Voice)' : 'Talk directly with AI to code & approve edits safely (Live Voice)'}
+                    {isVi ? 'Live Voice ↔ Code & duyệt sửa an toàn' : 'Symbiotic Live Voice & safe edit review'}
                   </span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-1" />
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-0.5" />
                   <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium">
-                    {isVi ? 'AI tự sửa code thông minh & Hộp cát hoàn tác tức thì 0ms (CoW)' : 'Smart Autonomous coding & 0ms instant rollback Sandbox (CoW)'}
+                    {isVi ? 'Tự sửa code & Hộp cát hoàn tác 0ms (CoW)' : 'Autonomous edits & 0ms CoW rollback'}
                   </span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Chạy đa công cụ AI & nhiều tài khoản (Antigravity, Claude, Codex, Cursor)' : 'Multi-CLI & Isolated Accounts (Antigravity, Claude, Codex, Cursor)'}</span>
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-0.5" />
+                  <span>{isVi ? 'Đa công cụ AI (Claude, Codex, Cursor, CLI)' : 'Multi-CLI & isolated AI accounts'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Biệt đội 6 AI làm việc song song & Nghiên cứu sâu 5 tầng (CoResearch)' : '6-Agent parallel Squad & 5-level CoResearch workspace'}</span>
-                </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Giao diện động 120Hz, Trình duyệt tự động & Radar cảnh báo nợ code' : '120Hz Generative UI, Browser Automation & Tech-Debt Radar'}</span>
-                </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Dùng trên 5 máy tính • 0đ phụ phí Token & Early Access Cloud Sync' : 'Up to 5 PCs • Zero token markup & Early Access Cloud Sync'}</span>
-                </p>
-                <p className="flex items-start gap-2.5 pt-1">
-                  <Sparkles size={14} className="text-emerald-400 [html[data-theme='light']_&]:text-emerald-600 shrink-0 mt-1" />
-                  <span className="text-emerald-300 [html[data-theme='light']_&]:text-emerald-700 font-medium">
-                    {isVi
-                      ? 'Quà tặng Beta: Mở trải nghiệm Não Bộ AI 3D & Huấn luyện Agent'
-                      : 'Beta Gift: Try 3D Neural Brain Lab & Agent Training (DPO)'}
-                  </span>
-                </p>
+                <div className={expandedMobileTiers.pro ? 'space-y-1.5' : 'hidden sm:block sm:space-y-1.5'}>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-0.5" />
+                    <span>{isVi ? 'Biệt đội 6 AI song song & CoResearch 5 tầng' : '6-Agent Squad & 5-level CoResearch'}</span>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-0.5" />
+                    <span>{isVi ? 'Generative UI 120Hz, trình duyệt & Radar nợ code' : '120Hz UI, browser ops & debt radar'}</span>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 stroke-[2.5] mt-0.5" />
+                    <span>{isVi ? '5 máy trạm • 0đ phụ phí token & Cloud Sync' : 'Up to 5 PCs • 0% markup & Cloud Sync'}</span>
+                  </p>
+                  <p className="flex items-start gap-2 pt-0.5">
+                    <Sparkles size={13} className="text-emerald-400 [html[data-theme='light']_&]:text-emerald-600 shrink-0 mt-0.5" />
+                    <span className="text-emerald-300 [html[data-theme='light']_&]:text-emerald-700 font-medium">
+                      {isVi ? 'Quà Beta: Não Bộ AI 3D & Huấn luyện DPO' : 'Beta Gift: 3D Neural Lab & Local DPO'}
+                    </span>
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => toggleMobileTierFeatures('pro')}
+                className="sm:hidden inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-900 pt-1 cursor-pointer"
+              >
+                <span>{expandedMobileTiers.pro ? (isVi ? 'Thu gọn' : 'Show less') : (isVi ? 'Xem thêm 4 đặc quyền' : '+4 more')}</span>
+                <ChevronDown size={12} className={`transition-transform duration-200 ${expandedMobileTiers.pro ? 'rotate-180' : ''}`} />
+              </button>
             </div>
           </div>
 
-          <div className="relative w-full pt-4 z-10">
-            <div className="absolute -top-3.5 right-3 z-0 pointer-events-none">
-              <span className="pricing-pro-tag inline-flex items-center px-2.5 pt-1 pb-4 rounded-t-[5px] text-xs font-mono font-medium uppercase tracking-wider bg-white/10 [html[data-theme='light']_&]:bg-slate-100 border border-white/20 [html[data-theme='light']_&]:border-slate-300 text-white [html[data-theme='light']_&]:text-slate-800 whitespace-nowrap select-none">
+          <div className="relative w-full pt-3 z-10">
+            <div className="absolute -top-3 right-3 z-0 pointer-events-none">
+              <span className="pricing-pro-tag inline-flex items-center px-2.5 pt-0.5 pb-4 rounded-t-[5px] text-[10px] sm:text-[11px] font-mono font-medium uppercase tracking-wider bg-white/10 [html[data-theme='light']_&]:bg-slate-100 border border-white/20 [html[data-theme='light']_&]:border-slate-300 text-white [html[data-theme='light']_&]:text-slate-800 whitespace-nowrap select-none">
                 {isVi ? 'Khuyên dùng' : 'Recommended'}
               </span>
             </div>
 
             <button
               onClick={() => onOpenPaymentModal ? onOpenPaymentModal(billingCycle, 'pro') : onOpenTrialModal()}
-              className="pricing-btn-pro relative z-10 w-full min-h-[48px] py-3.5 sm:py-4 px-4 rounded-full text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-none"
+              className="pricing-btn-pro relative z-10 w-full min-h-[44px] py-2.5 sm:py-3 px-4 rounded-full text-[11px] sm:text-xs font-mono font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-none"
             >
               <span className="whitespace-nowrap">
                 {isVi ? 'Nâng Cấp Pro (VietQR 24/7)' : 'Upgrade to Pro (VietQR)'}
               </span>
-              <ArrowRight size={14} className="stroke-[2.5] shrink-0 text-black [html[data-theme='light']_&]:text-white" />
+              <ArrowRight size={13} className="stroke-[2.5] shrink-0 text-black [html[data-theme='light']_&]:text-white" />
             </button>
           </div>
         </div>
 
         {/* COLUMN 3: AEVUM PIONEER (ULTRA) TIER */}
-        <div className="pricing-card-enterprise relative z-10 p-7 sm:p-9 space-y-6 flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-400/30 [html[data-theme='light']_&]:border-amber-500/40 [html[data-theme='light']_&]:bg-white [html[data-theme='light']_&]:shadow-lg lg:ml-[-14px] lg:my-3 lg:pl-10 bg-[#0A0B0F]">
+        <div className="pricing-card-enterprise relative z-10 p-5 sm:p-7 space-y-4 flex flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-amber-400/30 [html[data-theme='light']_&]:border-amber-500/40 [html[data-theme='light']_&]:bg-white [html[data-theme='light']_&]:shadow-lg lg:ml-[-14px] lg:my-2.5 lg:pl-9 bg-[#0A0B0F]">
           <div className="pointer-events-none absolute inset-0 overflow-hidden select-none z-0">
             <div className="pricing-card-gradient pricing-gradient-layer absolute inset-0" />
             <div
@@ -421,29 +461,29 @@ export const Pricing = ({
           </div>
 
           <div className="relative z-10">
-            <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-mono font-bold text-amber-300 [html[data-theme='light']_&]:text-amber-700 uppercase tracking-widest">
-                {isVi ? 'ARCHITECT & TECH LEAD' : 'ARCHITECTS & LEADS'}
+            <div className="flex justify-between items-center gap-2 mb-1.5">
+              <span className="text-[10.5px] sm:text-[11px] font-mono font-bold text-amber-300 [html[data-theme='light']_&]:text-amber-700 uppercase tracking-wider whitespace-nowrap truncate">
+                {isVi ? 'ARCHITECT & LEAD' : 'ARCHITECTS'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full border border-amber-400/35 [html[data-theme='light']_&]:border-amber-500/40 bg-amber-500/15 [html[data-theme='light']_&]:bg-amber-50 text-xs font-mono text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold tracking-wider shrink-0 uppercase">
+              <span className="px-2 py-0.5 rounded-full border border-amber-400/35 [html[data-theme='light']_&]:border-amber-500/40 bg-amber-500/15 [html[data-theme='light']_&]:bg-amber-50 text-[10px] sm:text-[11px] font-mono text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold tracking-wider shrink-0 uppercase whitespace-nowrap">
                 ULTRA
               </span>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display flex items-center gap-2 mb-1">
+            <h3 className="text-lg sm:text-xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display flex items-center gap-1.5 mb-1">
               <span>Aevum Pioneer</span>
-              <Crown size={18} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0" />
+              <Crown size={16} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0" />
             </h3>
 
-            <p className="text-sm sm:text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 min-h-[48px] leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-slate-300 [html[data-theme='light']_&]:text-slate-600 sm:min-h-[40px] leading-snug">
               {isVi
-                ? 'Hội đồng 10 AI tự phản biện & vận hành 24/7, tự học kỹ năng mới và xuất báo cáo chuẩn quốc tế.'
-                : '10-Agent Swarm Council running 24/7, self-learning new skills & compiling IEEE-grade papers.'}
+                ? 'Hội đồng 10 AI tự trị 24/7, tự học kỹ năng & xuất báo cáo.'
+                : '10-Agent Swarm Council 24/7, skill learning & IEEE papers.'}
             </p>
 
             {/* Price (Launch Promo Discount Anchor) */}
-            <div className="my-5 min-h-[68px] flex flex-col justify-start">
-              <div className="flex items-center gap-2 mb-1">
+            <div className="my-3.5 sm:my-4 flex flex-col justify-start">
+              <div className="flex items-center gap-2 mb-0.5">
                 <span className="text-xs font-mono text-slate-400 [html[data-theme='light']_&]:text-slate-500 line-through">
                   {billingCycle === 'monthly' ? '499.000 VNĐ' : '4.788.000 VNĐ'}
                 </span>
@@ -454,7 +494,7 @@ export const Pricing = ({
               <div className="flex items-baseline gap-1.5 flex-nowrap">
                 {billingCycle === 'monthly' ? (
                   <>
-                    <span className="text-2xl sm:text-3xl font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
+                    <span className="text-2xl sm:text-[26px] font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
                       399.000 VNĐ
                     </span>
                     <span className="text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-500 font-mono whitespace-nowrap">
@@ -463,7 +503,7 @@ export const Pricing = ({
                   </>
                 ) : (
                   <>
-                    <span className="text-2xl sm:text-3xl font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
+                    <span className="text-2xl sm:text-[26px] font-black text-white [html[data-theme='light']_&]:text-slate-900 font-mono tracking-tight whitespace-nowrap">
                       3.790.000 VNĐ
                     </span>
                     <span className="text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-500 font-mono whitespace-nowrap">
@@ -473,98 +513,108 @@ export const Pricing = ({
                 )}
               </div>
               <div className="pricing-sub-enterprise pl-2 mt-1.5 py-0.5">
-                <span className="text-xs font-mono font-medium text-amber-300/90 [html[data-theme='light']_&]:text-amber-700 block whitespace-nowrap leading-none">
+                <span className="text-[11px] font-mono font-medium text-amber-300/90 [html[data-theme='light']_&]:text-amber-700 block leading-snug">
                   {billingCycle === 'monthly'
-                    ? (isVi ? '10 máy trạm • 10 Agent song song • Không giới hạn BYOK' : '10 PCs • 10 Concurrent Agents • Unlimited BYOK')
-                    : (isVi ? 'Chỉ ~315k/tháng • Huy hiệu Pioneer • 0đ phụ phí token' : 'Only ~315k/mo • Pioneer Badge • Zero token markup')}
+                    ? (isVi ? '10 máy trạm • 10 Agent song song • BYOK' : '10 PCs • 10 Concurrent Agents • BYOK')
+                    : (isVi ? '~315k/tháng • Huy hiệu Pioneer • 0đ phụ phí' : '~315k/mo • Pioneer Badge • Zero markup')}
                 </span>
               </div>
             </div>
 
             {/* Pioneer Ultra Capabilities */}
-            <div className="space-y-3 mb-6">
-              <div className="text-xs font-mono font-medium tracking-wider text-amber-300/90 [html[data-theme='light']_&]:text-amber-700 uppercase">
-                {isVi ? 'ĐẶC QUYỀN PIONEER ULTRA' : 'PIONEER ULTRA EXCLUSIVES'}
+            <div className="space-y-2 mb-2 sm:mb-4">
+              <div className="text-[10.5px] font-mono font-medium tracking-wider text-amber-300/90 [html[data-theme='light']_&]:text-amber-700 uppercase">
+                {isVi ? 'ĐẶC QUYỀN PIONEER ULTRA' : 'PIONEER EXCLUSIVES'}
               </div>
-              <div className="space-y-2.5 text-sm font-sans text-slate-200 [html[data-theme='light']_&]:text-slate-700">
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-1" />
-                  <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium">{isVi ? 'Bao gồm toàn bộ quyền lợi của Aevum Pro v2.0' : 'Everything included in Aevum Pro v2.0'}</span>
+              <div className="space-y-1.5 text-[12.5px] sm:text-[13px] font-sans text-slate-200 [html[data-theme='light']_&]:text-slate-700 leading-snug">
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-0.5" />
+                  <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium">{isVi ? 'Toàn bộ đặc quyền của Aevum Pro v2.0' : 'Everything included in Aevum Pro v2.0'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-1" />
-                  <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium">{isVi ? 'Hội đồng 10 AI tự phản biện đa chiều (Swarm Council)' : '10-Agent Swarm Council with Blackboard Debate'}</span>
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-0.5" />
+                  <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium">{isVi ? 'Hội đồng 10 AI tự phản biện đa chiều' : '10-Agent Swarm Council & Debate'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Nghiên cứu sâu 10 tầng & Xuất Whitepaper chuẩn IEEE/ACM' : '10-Level Deep Research & IEEE/ACM Whitepaper Compiler'}</span>
+                <p className="flex items-start gap-2">
+                  <Check size={13} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-0.5" />
+                  <span>{isVi ? 'Nghiên cứu sâu 10 tầng & Xuất IEEE/ACM' : '10-Level RDD & IEEE Whitepapers'}</span>
                 </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Tự động chạy lịch trình 24/7, tự đúc kết Skill & mạng PiperNet' : '24/7 Autonomous Scheduler, Skill Distillation & PiperNet IoA'}</span>
-                </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? 'Sở hữu chính thức Não Bộ AI 3D & Huấn luyện Agent cục bộ (DPO)' : 'Permanent 3D Neural Brain Lab & Local Agent Training (DPO)'}</span>
-                </p>
-                <p className="flex items-start gap-2.5">
-                  <Check size={14} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-1" />
-                  <span>{isVi ? '10 máy trạm, Huy hiệu Pioneer & ưu tiên Early Access Cloud' : '10 workstations, Pioneer Badge & Priority Cloud Early Access'}</span>
-                </p>
+                <div className={expandedMobileTiers.pioneer ? 'space-y-1.5' : 'hidden sm:block sm:space-y-1.5'}>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-0.5" />
+                    <span>{isVi ? 'Tự động 24/7, đúc kết Skill & PiperNet' : '24/7 Cron, Skills & PiperNet IoA'}</span>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-0.5" />
+                    <span>{isVi ? 'Sở hữu vĩnh viễn Não Bộ 3D & Local DPO' : 'Permanent 3D Neural Lab & Local DPO'}</span>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <Check size={13} className="text-amber-400 [html[data-theme='light']_&]:text-amber-600 shrink-0 stroke-[2.5] mt-0.5" />
+                    <span>{isVi ? '10 máy trạm, Huy hiệu Pioneer & Cloud ưu tiên' : '10 PCs, Pioneer Badge & Priority Cloud'}</span>
+                  </p>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => toggleMobileTierFeatures('pioneer')}
+                className="sm:hidden inline-flex items-center gap-1.5 text-[11px] font-mono text-amber-300/90 hover:text-amber-200 [html[data-theme='light']_&]:text-amber-700 [html[data-theme='light']_&]:hover:text-amber-900 pt-1 cursor-pointer"
+              >
+                <span>{expandedMobileTiers.pioneer ? (isVi ? 'Thu gọn' : 'Show less') : (isVi ? 'Xem thêm 3 đặc quyền' : '+3 more')}</span>
+                <ChevronDown size={12} className={`transition-transform duration-200 ${expandedMobileTiers.pioneer ? 'rotate-180' : ''}`} />
+              </button>
             </div>
           </div>
 
           <div className="relative z-10">
             <button
               onClick={() => onOpenPaymentModal ? onOpenPaymentModal(billingCycle, 'pioneer') : onOpenTrialModal()}
-              className="w-full min-h-[48px] py-3.5 px-4 rounded-full font-mono text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-black"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-full font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap bg-amber-400 hover:bg-amber-300 text-black"
             >
               <span className="whitespace-nowrap">{isVi ? 'Mở Khóa Pioneer Ultra' : 'Unlock Pioneer Ultra'}</span>
-              <ArrowRight size={14} className="shrink-0 stroke-[2.5]" />
+              <ArrowRight size={13} className="shrink-0 stroke-[2.5]" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* ── 2.5. ENTERPRISE BESPOKE FULL-WIDTH STRIP ── */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/12 [html[data-theme='light']_&]:border-slate-200/90 bg-[#0C0E14] [html[data-theme='light']_&]:bg-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="text-xs font-mono font-bold text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase tracking-widest">
+      {/* ── 2.5. ENTERPRISE BESPOKE FULL-WIDTH STRIP (UNIFIED max-w-6xl) ── */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-5 sm:pb-6">
+        <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/12 [html[data-theme='light']_&]:border-slate-200/90 bg-[#0C0E14] [html[data-theme='light']_&]:bg-white p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-6">
+          <div className="space-y-1.5 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-mono font-bold text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase tracking-widest">
                 {isVi ? 'DOANH NGHIỆP & TỔ CHỨC' : 'ENTERPRISE & ORGANIZATIONS'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-full border border-white/15 [html[data-theme='light']_&]:border-slate-300 bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 text-[11px] font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase">
+              <span className="px-2 py-0.5 rounded-full border border-white/15 [html[data-theme='light']_&]:border-slate-300 bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 text-[10px] font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase">
                 {isVi ? 'AIR-GAPPED • PRIVATE VPC' : 'AIR-GAPPED • PRIVATE VPC'}
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display">
+            <h3 className="text-lg sm:text-xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display">
               Aevum Enterprise — {isVi ? 'Triển Khai Cô Lập Toàn Diện' : 'Sovereign Isolated Deployment'}
             </h3>
-            <p className="text-sm text-slate-300 [html[data-theme='light']_&]:text-slate-600 leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-slate-300 [html[data-theme='light']_&]:text-slate-600 leading-snug sm:leading-relaxed">
               {isVi
-                ? 'Toàn bộ đặc quyền Pioneer Ultra + Cài đặt On-Premise / Private Cloud cô lập 100%, 20+ máy trạm, 32+ Agent song song, SSO, phân quyền RBAC, nhật ký bảo mật, huấn luyện Persona nội bộ & SLA 99.99%.'
-                : 'Everything in Pioneer Ultra + 100% Air-Gapped On-Premise / Private VPC, 20+ workstations, 32+ parallel agents, SSO, RBAC, audit logs, custom trained Personas, and 99.99% SLA.'}
+                ? 'Toàn bộ đặc quyền Pioneer Ultra + On-Premise / Private VPC cô lập 100%, 20+ máy trạm, 32+ Agent song song, SSO/RBAC & SLA 99.99%.'
+                : 'Everything in Pioneer Ultra + 100% Air-Gapped On-Premise / Private VPC, 20+ workstations, 32+ parallel agents, SSO/RBAC & 99.99% SLA.'}
             </p>
           </div>
           <div className="shrink-0">
             <a
               href="mailto:hainguyen011238@gmail.com?subject=Aevum%20OS%20Enterprise%20Deployment%20Inquiry"
-              className="pricing-btn-enterprise min-h-[48px] py-3.5 px-6 rounded-full font-mono text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+              className="pricing-btn-enterprise min-h-[44px] py-2.5 sm:py-3 px-5 rounded-full font-mono text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
             >
               <span>{isVi ? 'Liên Hệ Đội Ngũ Enterprise' : 'Contact Enterprise Team'}</span>
-              <ArrowRight size={14} className="shrink-0" />
+              <ArrowRight size={13} className="shrink-0" />
             </a>
           </div>
         </div>
       </div>
 
-      {/* ── 3. FEATURE COMPARISON MATRIX TABLE (4-TIER SYSTEM CARD) ── */}
+      {/* ── 3. FEATURE COMPARISON MATRIX TABLE (UNIFIED max-w-6xl) ── */}
       {showDetails ? (
-        <div className="px-6 sm:px-12 py-8 sm:py-10 bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#F8FAFC]">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-[#0C0E14] [html[data-theme='light']_&]:bg-white p-5 sm:p-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-8 sm:pb-10 bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#F8FAFC]">
+          <div>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 rounded-2xl border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-[#0C0E14] [html[data-theme='light']_&]:bg-white p-5 sm:p-6">
               <div className="text-left">
                 <span className="text-xs font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-600 font-semibold tracking-widest uppercase">
                   {isVi ? 'MA TRẬN ĐỐI CHIẾU 4 HẠNG • SYSTEM CARD' : '4-TIER FEATURE MATRIX • SYSTEM CARD'}
@@ -595,14 +645,14 @@ export const Pricing = ({
                   <span className="text-[11px] font-mono text-slate-400">AEVUM OS v2.0 ENTITLEMENTS</span>
                   <span className="text-[10px] text-slate-400 font-mono">ED25519 + MCP GUARD VERIFIED</span>
                 </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs font-mono text-slate-300">
+                <div className="overflow-x-auto no-scrollbar">
+                  <table className="w-full min-w-[640px] text-left text-xs font-mono text-slate-300">
                     <thead>
                       <tr className="border-b border-white/10 bg-white/[0.02] text-slate-400">
                         <th className="py-3 px-4">{isVi ? 'NĂNG LỰC HỆ THỐNG' : 'CAPABILITY'}</th>
                         <th className="py-3 px-4 text-center">COMMUNITY</th>
                         <th className="py-3 px-4 text-center text-white font-bold">PRO v2.0</th>
-                        <th className="py-3 px-4 text-center text-amber-400 font-bold">PIONEER ULTRA</th>
+                        <th className="py-3 px-4 text-center text-amber-400 [html[data-theme='light']_&]:text-amber-700 font-bold">PIONEER ULTRA</th>
                         <th className="py-3 px-4 text-center text-white font-bold">ENTERPRISE</th>
                       </tr>
                     </thead>
@@ -611,70 +661,70 @@ export const Pricing = ({
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Chi phí ưu đãi (Tháng / Năm)' : 'Launch Promo Pricing (Mo / Yr)'}</td>
                         <td className="py-3 px-4 text-center text-slate-400">{isVi ? '0 VNĐ / Trọn đời' : '0 VND / Forever'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">{isVi ? '199k / 1.890k (Gốc 249k)' : '199k / 1,890k (List 249k)'}</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">{isVi ? '399k / 3.790k (Gốc 499k)' : '399k / 3,790k (List 499k)'}</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">{isVi ? '399k / 3.790k (Gốc 499k)' : '399k / 3,790k (List 499k)'}</td>
                         <td className="py-3 px-4 text-center text-slate-300">{isVi ? 'Tùy chỉnh' : 'Custom'}</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Số máy trạm (Ed25519 Roaming)' : 'Workstations (Ed25519)'}</td>
                         <td className="py-3 px-4 text-center">1 PC</td>
                         <td className="py-3 px-4 text-center text-white font-medium">5 PCs</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">10 PCs</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">10 PCs</td>
                         <td className="py-3 px-4 text-center text-slate-300">20+ / Custom</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Biệt đội Đa Agent (Squad / Swarm)' : 'Concurrent AI Agents'}</td>
                         <td className="py-3 px-4 text-center text-slate-400">1 Agent</td>
                         <td className="py-3 px-4 text-center text-white font-medium">6 Agents</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">10 Agents (Swarm Council)</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">10 Agents (Swarm Council)</td>
                         <td className="py-3 px-4 text-center text-white font-medium">32+ Parallel</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Live Voice ↔ Coding Space Cộng Sinh' : 'Symbiotic Live Voice ↔ Coding'}</td>
                         <td className="py-3 px-4 text-center text-slate-500">—</td>
                         <td className="py-3 px-4 text-center text-white font-medium">{isVi ? '✓ Talk+Paste, ASCP v1, HITL' : '✓ Talk+Paste, ASCP v1, HITL'}</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">{isVi ? '✓ Toàn quyền ưu tiên' : '✓ Full Priority'}</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">{isVi ? '✓ Toàn quyền ưu tiên' : '✓ Full Priority'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Custom Voice</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Super-Harness AST/LSP & CoW Sandbox' : 'Super-Harness & 0ms CoW Sandbox'}</td>
                         <td className="py-3 px-4 text-center text-slate-500">—</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ 0ms Rollback</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">✓ 0ms Rollback</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">✓ 0ms Rollback</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Isolated Enclave</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Đa động cơ CLI & BYOK (0đ phụ phí Token)' : 'Multi-CLI & Unlimited BYOK (0% Markup)'}</td>
                         <td className="py-3 px-4 text-center text-slate-400">BYOK Single</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Antigravity, Claude, Codex, Cursor</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">{isVi ? '✓ Toàn hệ Multi-CLI • Tiết kiệm 85% Token' : '✓ Full Multi-CLI • Save 85% Tokens'}</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">{isVi ? '✓ Toàn hệ Multi-CLI • Tiết kiệm 85% Token' : '✓ Full Multi-CLI • Save 85% Tokens'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Private LLM VPC</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'CoResearch Cockpit & Độ sâu RDD' : 'CoResearch & RDD Depth'}</td>
                         <td className="py-3 px-4 text-center text-slate-400">{isVi ? 'Cơ bản (1 tầng)' : 'Depth 1'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">{isVi ? '✓ 5 tầng + Promote Plan' : '✓ Depth 5 + Promote Plan'}</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">{isVi ? '✓ 10 tầng + IEEE Whitepaper' : '✓ Depth 10 + IEEE Whitepaper'}</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">{isVi ? '✓ 10 tầng + IEEE Whitepaper' : '✓ Depth 10 + IEEE Whitepaper'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Depth 25+</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Generative UI 120Hz & Browser Card' : '120Hz Generative UI & Browser Ops'}</td>
                         <td className="py-3 px-4 text-center text-slate-500">—</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">✓</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">✓</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Automation 24/7, Skill Distill & PiperNet' : '24/7 Cron, Skill Distill & PiperNet'}</td>
                         <td className="py-3 px-4 text-center text-slate-500">—</td>
                         <td className="py-3 px-4 text-center text-slate-500">—</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">{isVi ? '✓ Toàn quyền tự trị' : '✓ Full Autonomy'}</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">{isVi ? '✓ Toàn quyền tự trị' : '✓ Full Autonomy'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Private Mesh</td>
                       </tr>
                       <tr>
                         <td className="py-3 px-4 font-sans font-medium text-white">{isVi ? 'Phòng Lab Não Bộ 3D & Huấn luyện Agent (DPO)' : '3D Neural Brain Lab & Agent Training (DPO)'}</td>
                         <td className="py-3 px-4 text-center text-slate-500">—</td>
-                        <td className="py-3 px-4 text-center text-emerald-300 font-medium">{isVi ? '✦ Beta Preview (Ưu đãi tạm thời)' : '✦ Beta Preview (Limited Perk)'}</td>
-                        <td className="py-3 px-4 text-center text-amber-300 font-bold">{isVi ? '✓ Sở hữu vĩnh viễn + Pioneer Badge' : '✓ Permanent + Pioneer Badge'}</td>
+                        <td className="py-3 px-4 text-center text-emerald-300 [html[data-theme='light']_&]:text-emerald-700 font-medium">{isVi ? '✦ Beta Preview (Ưu đãi tạm thời)' : '✦ Beta Preview (Limited Perk)'}</td>
+                        <td className="py-3 px-4 text-center text-amber-300 [html[data-theme='light']_&]:text-amber-800 font-bold">{isVi ? '✓ Sở hữu vĩnh viễn + Pioneer Badge' : '✓ Permanent + Pioneer Badge'}</td>
                         <td className="py-3 px-4 text-center text-white font-medium">✓ Dedicated Cluster</td>
                       </tr>
                     </tbody>
@@ -701,12 +751,12 @@ export const Pricing = ({
         </div>
       )}
 
-      {/* ── 4. FAQS ACCORDION DROPDOWN ── */}
+      {/* ── 4. FAQS ACCORDION DROPDOWN (UNIFIED max-w-6xl RAIL) ── */}
       {showDetails && (
-        <div className="p-8 sm:p-12 lg:p-14 bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#F8FAFC]">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-left mb-8">
-              <span className="text-xs font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-600 font-semibold tracking-widest uppercase block">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-2 pb-12 sm:pb-16 bg-[#0A0B0F] [html[data-theme='light']_&]:bg-[#F8FAFC]">
+          <div>
+            <div className="text-left mb-5 sm:mb-6">
+              <span className="text-[11px] sm:text-xs font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-600 font-semibold tracking-widest uppercase block">
                 {isVi ? 'HỎI ĐÁP & HỖ TRỢ' : 'FAQS & KNOWLEDGE'}
               </span>
               <h3 className="text-xl sm:text-2xl font-bold text-white [html[data-theme='light']_&]:text-slate-900 font-display mt-1">
@@ -714,31 +764,31 @@ export const Pricing = ({
               </h3>
             </div>
 
-            <div className="pricing-faq-container rounded-xl border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-[#080812] [html[data-theme='light']_&]:bg-white divide-y divide-white/5 [html[data-theme='light']_&]:divide-slate-200 overflow-hidden">
+            <div className="pricing-faq-container rounded-2xl border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-[#080812] [html[data-theme='light']_&]:bg-white divide-y divide-white/5 [html[data-theme='light']_&]:divide-slate-200 overflow-hidden">
               {faqs.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
                   <div key={idx} className="transition-colors">
                     <button
                       onClick={() => setOpenFaq(isOpen ? null : idx)}
-                      className="w-full min-h-[48px] p-5 sm:p-6 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer hover:bg-white/[0.02] [html[data-theme='light']_&]:hover:bg-slate-50"
+                      className="w-full min-h-[48px] p-4 sm:p-5 text-left flex items-center justify-between gap-3 sm:gap-4 transition-colors cursor-pointer hover:bg-white/[0.02] [html[data-theme='light']_&]:hover:bg-slate-50"
                     >
-                      <div className="flex items-center gap-4">
-                        <span className="text-xs font-mono font-bold text-white [html[data-theme='light']_&]:text-slate-900 shrink-0">
+                      <div className="flex items-start sm:items-center gap-3 sm:gap-4">
+                        <span className="text-[11px] sm:text-xs font-mono font-bold text-white [html[data-theme='light']_&]:text-slate-900 shrink-0 pt-0.5 sm:pt-0">
                           0{idx + 1}
                         </span>
-                        <h4 className="text-base font-semibold text-white [html[data-theme='light']_&]:text-slate-900 font-sans tracking-tight">
+                        <h4 className="text-sm sm:text-base font-semibold text-white [html[data-theme='light']_&]:text-slate-900 font-sans tracking-tight leading-snug">
                           {faq.q}
                         </h4>
                       </div>
                       <ChevronDown
-                        size={18}
+                        size={16}
                         className={`text-slate-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180 text-white [html[data-theme="light"]_&]:text-slate-900' : ''
                           }`}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 sm:px-6 pb-6 pt-1 text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 leading-[1.7] font-sans pl-11 sm:pl-14 animate-in fade-in duration-200">
+                      <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-0.5 text-[13px] sm:text-sm text-slate-300 [html[data-theme='light']_&]:text-slate-600 leading-relaxed font-sans pl-10 sm:pl-12 animate-in fade-in duration-200">
                         {faq.a}
                       </div>
                     )}

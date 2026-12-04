@@ -161,8 +161,9 @@ export const About = ({ activeLang = 'vi', onNavigate }) => {
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
+                  data-magnetic="true"
                   onClick={() => onNavigate?.('docs')}
-                  className="inline-flex items-center gap-2 px-5 py-3 min-h-[48px] rounded-full bg-[#ECEEFE] hover:bg-white text-[#0A0B0F] [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:hover:bg-black [html[data-theme='light']_&]:text-white text-sm font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 min-h-[48px] rounded-full bg-[#ECEEFE] hover:bg-white text-[#0A0B0F] [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:hover:bg-black [html[data-theme='light']_&]:text-white text-sm font-semibold transition-[background-color,transform] duration-150 active:scale-[0.97] cursor-pointer"
                 >
                   <BookOpen size={15} />
                   <span>{isVi ? 'Bắt đầu trong 3 phút' : '3-Minute Quickstart'}</span>
@@ -380,7 +381,7 @@ export const About = ({ activeLang = 'vi', onNavigate }) => {
             </div>
 
             {/* Interactive Horizontal Timeline Rail */}
-            <div className="relative mb-5 overflow-x-auto pb-2">
+            <div className="relative mb-5 overflow-x-auto snap-x snap-mandatory overscroll-x-contain no-scrollbar pb-2">
               <div className="relative min-w-[820px] lg:min-w-0">
                 <div
                   role="tablist"
@@ -399,7 +400,7 @@ export const About = ({ activeLang = 'vi', onNavigate }) => {
                         role="tab"
                         aria-selected={isSelected}
                         onClick={() => setSelectedMilestoneId(item.id)}
-                        className="group flex flex-col items-stretch text-left cursor-pointer focus:outline-none"
+                        className="group snap-start flex flex-col items-stretch text-left cursor-pointer focus:outline-none"
                       >
                         {/* Dedicated Centered Track Row: edge-to-edge line with zero gap */}
                         <div className="relative h-8 flex items-center justify-center w-full">

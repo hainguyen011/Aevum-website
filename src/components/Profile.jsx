@@ -7,6 +7,7 @@ import {
   CreditCard, Receipt, Landmark
 } from 'lucide-react';
 import { supabase } from '../services/supabaseClient';
+import { Breadcrumb } from './ui/Breadcrumb';
 import { MembershipService } from '../services/MembershipService';
 import anAvatar from '../../assets/agent-avatar/an_avatar.webp';
 import vidusAvatar from '../../assets/agent-avatar/vidus_avatar.webp';
@@ -231,29 +232,30 @@ export const Profile = ({
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
 
         {/* Top Breadcrumb & Action Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6">
-          <div className="flex items-center gap-3">
+        <Breadcrumb
+          items={[
+            {
+              label: isVi ? 'Trang chủ' : 'Home',
+              href: '/',
+              isBack: true,
+              onClick: () => onNavigate && onNavigate('landing'),
+            },
+            {
+              label: isVi ? 'Hồ sơ người dùng' : 'User Profile',
+              active: true,
+            },
+          ]}
+          rightSlot={
             <button
-              onClick={() => onNavigate && onNavigate('landing')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-100 text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-700 hover:text-white [html[data-theme='light']_&]:hover:text-slate-950 transition-colors cursor-pointer"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1.5 px-2 sm:px-3.5 py-1.5 min-h-[36px] rounded-md sm:rounded-full border border-transparent sm:border-white/10 [html[data-theme='light']_&]:sm:border-slate-200 bg-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-100 text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-950 text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isVi ? 'Trang chủ' : 'Home'}</span>
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span>{isVi ? 'Đăng xuất' : 'Sign Out'}</span>
             </button>
-            <span className="text-slate-600 [html[data-theme='light']_&]:text-slate-300">/</span>
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 [html[data-theme='light']_&]:text-slate-500 font-semibold">
-              {isVi ? 'Hồ sơ người dùng' : 'User Profile'}
-            </span>
-          </div>
-
-          <button
-            onClick={handleSignOut}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-100 text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-950 text-xs font-medium transition-colors cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>{isVi ? 'Đăng xuất' : 'Sign Out'}</span>
-          </button>
-        </div>
+          }
+          className="pb-3 mb-5"
+        />
 
         {/* Page Title & Editorial Lead */}
         <div className="mb-10 space-y-2">
@@ -369,7 +371,7 @@ export const Profile = ({
             <div className="p-1.5 rounded-2xl bg-transparent border border-white/[0.08] [html[data-theme='light']_&]:border-slate-200/80 space-y-1">
               <button
                 onClick={() => setActiveTab('overview')}
-                className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'overview'
+                className={`w-full flex items-center gap-2.5 px-4 py-3 min-h-[44px] rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'overview'
                   ? "bg-white text-slate-950 font-semibold shadow-sm [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white"
                   : "text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 font-normal"
                   }`}
@@ -380,7 +382,7 @@ export const Profile = ({
 
               <button
                 onClick={() => setActiveTab('workstations')}
-                className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'workstations'
+                className={`w-full flex items-center gap-2.5 px-4 py-3 min-h-[44px] rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'workstations'
                   ? "bg-white text-slate-950 font-semibold shadow-sm [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white"
                   : "text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 font-normal"
                   }`}
@@ -391,7 +393,7 @@ export const Profile = ({
 
               <button
                 onClick={() => setActiveTab('security')}
-                className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'security'
+                className={`w-full flex items-center gap-2.5 px-4 py-3 min-h-[44px] rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'security'
                   ? "bg-white text-slate-950 font-semibold shadow-sm [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white"
                   : "text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 font-normal"
                   }`}
@@ -402,7 +404,7 @@ export const Profile = ({
 
               <button
                 onClick={() => setActiveTab('billing')}
-                className={`w-full flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'billing'
+                className={`w-full flex items-center gap-2.5 px-4 py-3 min-h-[44px] rounded-xl text-xs font-sans transition-all duration-150 cursor-pointer ${activeTab === 'billing'
                   ? "bg-white text-slate-950 font-semibold shadow-sm [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white"
                   : "text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 font-normal"
                   }`}

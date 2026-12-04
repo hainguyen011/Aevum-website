@@ -357,19 +357,27 @@ export const SearchModal = ({ isOpen, onClose, onNavigate, activeLang }) => {
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 mr-2 p-1 cursor-pointer"
+              className="text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 mr-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg cursor-pointer"
               aria-label="Xóa nội dung tìm kiếm"
             >
               <X size={16} />
             </button>
           )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="sm:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 cursor-pointer shrink-0"
+            aria-label={isVi ? 'Đóng tìm kiếm' : 'Close search'}
+          >
+            <X size={18} />
+          </button>
           <kbd className="hidden sm:inline-block text-xs font-mono bg-white/5 [html[data-theme='light']_&]:bg-slate-200/70 px-2 py-1 rounded text-slate-300 [html[data-theme='light']_&]:text-slate-700 border border-white/10 [html[data-theme='light']_&]:border-slate-300">
             ESC
           </kbd>
         </div>
 
         {/* Results List */}
-        <div className="max-h-96 overflow-y-auto p-2 space-y-1 scrollbar-thin">
+        <div className="max-h-[65dvh] sm:max-h-96 overflow-y-auto overscroll-contain p-2 space-y-1 scrollbar-thin">
           {filteredItems.length > 0 ? (
             filteredItems.map((item, idx) => {
               const isSelected = idx === selectedIndex;
@@ -394,10 +402,10 @@ export const SearchModal = ({ isOpen, onClose, onNavigate, activeLang }) => {
                     <span className="font-medium truncate">{item.title}</span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0 ml-3">
-                    <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-200/70 text-slate-300 [html[data-theme='light']_&]:text-slate-700 border border-white/10 [html[data-theme='light']_&]:border-slate-300">
+                    <span className="text-[11px] sm:text-xs font-mono px-2 sm:px-2.5 py-0.5 rounded-full bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-200/70 text-slate-300 [html[data-theme='light']_&]:text-slate-700 border border-white/10 [html[data-theme='light']_&]:border-slate-300 max-w-[115px] sm:max-w-none truncate">
                       {item.category}
                     </span>
-                    {isSelected && <ArrowRight size={14} className="text-white [html[data-theme='light']_&]:text-slate-900" />}
+                    {isSelected && <ArrowRight size={14} className="hidden sm:inline text-white [html[data-theme='light']_&]:text-slate-900" />}
                   </div>
                 </div>
               );

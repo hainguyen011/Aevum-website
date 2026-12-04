@@ -187,28 +187,29 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
       ctx.restore();
     };
 
-    // ── Pure Circular Logo Badge (62px diameter, ONLY the official logo vector) ──
+    // ── Pure Circular Logo Badge (Responsively scaled so mobile orbit stays crisp & uncluttered) ──
     const drawLobeLogoBadge = ({
       x,
       y,
       logoKey,
       isActive = false,
-      alpha = 1
+      alpha = 1,
+      badgeScale = 1
     }) => {
       ctx.save();
       ctx.globalAlpha = Math.min(1, Math.max(0, alpha));
 
       const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
-      const radius = 31;   // 62px diameter circular badge (expanded for visual presence)
-      const logoSize = 33; // 33px crisp official logo vector
+      const radius = 31 * badgeScale;
+      const logoSize = 33 * badgeScale;
 
       // Soft Radiance pulsing ring when active
       if (isActive) {
-        const pulse = Math.sin(tickRef.current * 0.08) * 1.5;
+        const pulse = Math.sin(tickRef.current * 0.08) * 1.5 * badgeScale;
         ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.45)';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = Math.max(2.5, 4 * badgeScale);
         ctx.beginPath();
-        ctx.arc(x, y, radius + 5 + pulse, 0, Math.PI * 2);
+        ctx.arc(x, y, radius + 5 * badgeScale + pulse, 0, Math.PI * 2);
         ctx.stroke();
       }
 
@@ -220,14 +221,14 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
         ctx.fillStyle = isActive ? '#FFFFFF' : '#0B0D13';
         ctx.strokeStyle = isActive ? '#FFFFFF' : 'rgba(255, 255, 255, 0.25)';
       }
-      ctx.lineWidth = isActive ? 2.2 : 1.4;
+      ctx.lineWidth = isActive ? Math.max(1.6, 2.2 * badgeScale) : Math.max(1.1, 1.4 * badgeScale);
 
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Render Official LobeHub SVG Vector (Scaled 24x24 to 33x33)
+      // Render Official LobeHub SVG Vector (Scaled 24x24 cleanly inside circular badge)
       const logoPath = lobeLogos[logoKey];
       if (logoPath) {
         ctx.save();
@@ -261,16 +262,16 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
     };
 
     // ── Speech / Insight Badge (Compact & Pristine) ──
-    const drawBadge = ({ x, y, text = '', alpha = 1, type = 'normal' }) => {
+    const drawBadge = ({ x, y, text = '', alpha = 1, type = 'normal', compact = false }) => {
       if (alpha <= 0.02 || !text) return;
       const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
       ctx.save();
       ctx.globalAlpha = Math.min(1, Math.max(0, alpha));
 
-      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.font = compact ? '9px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
       const tm = ctx.measureText(text);
-      const bw = tm.width + 18;
-      const bh = 22;
+      const bw = Math.min(tm.width + (compact ? 14 : 18), Math.max(140, width - 24));
+      const bh = compact ? 20 : 22;
       const bx = x - bw / 2;
       const by = y - bh / 2;
 
@@ -324,13 +325,17 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
       const cycle = tick % CYCLE_LENGTH;
       const centerX = width * 0.50;
       const centerY = height * 0.50;
+      const isCompact = width < 500;
+      const badgeScale = isCompact ? Math.max(0.64, Math.min(0.88, width / 490)) : 1;
+      const badgeRadius = 31 * badgeScale;
+      const safeEdgeMargin = badgeRadius + (isCompact ? 12 : 14);
 
       // Zero-G Buoyant Floating Oscillation
-      const bob = Math.sin(tick * 0.022) * 4.8 + Math.cos(tick * 0.014) * 2.0;
+      const bob = (Math.sin(tick * 0.022) * 4.8 + Math.cos(tick * 0.014) * 2.0) * (isCompact ? 0.72 : 1);
       const isBlink = tick % 150 < 5;
 
-      // ── BÁN KÍNH QUỸ ĐẠO HÌNH TRÒN ĐỀU NHAU (R = 205px, MỞ RỘNG TƯƠNG XỨNG VỚI AGENT & LOGO MỚI) ──
-      const orbitRadius = Math.min(width * 0.38, 205);
+      // ── BÁN KÍNH QUỸ ĐẠO HÌNH TRÒN ĐỀU NHAU (Tự co giãn an toàn theo chiều rộng & cao canvas) ──
+      const orbitRadius = Math.min(width * 0.5 - safeEdgeMargin, height * 0.5 - safeEdgeMargin, 205);
       const orbitDrift = tick * 0.0018; // Nhẹ nhàng xoay chậm theo thời gian
 
       // Determine Active Provider and Acting Phase
@@ -415,7 +420,8 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
           x: pX,
           y: pY,
           logoKey: p.logoKey,
-          isActive
+          isActive,
+          badgeScale
         });
       });
 
@@ -424,12 +430,12 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
         p.progress += p.speed;
         const curX = p.startX + (p.targetX - p.startX) * p.progress;
         const curY = p.startY + (p.targetY - p.startY) * p.progress + Math.sin(p.progress * Math.PI) * p.jitterY;
-        const pAlpha = Math.sin(p.progress * Math.PI) * 0.75;
+        const pAlpha = Math.sin(p.progress * Math.PI) * (isCompact ? 0.6 : 0.75);
 
         if (pAlpha > 0.02) {
           ctx.save();
           ctx.globalAlpha = pAlpha;
-          ctx.font = '10px "JetBrains Mono", monospace';
+          ctx.font = isCompact ? '8.5px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
           ctx.fillStyle = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light') ? '#0F172A' : '#FFFFFF';
           ctx.fillText(p.text, curX, curY);
           ctx.restore();
@@ -438,8 +444,8 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
         return p.progress < 1;
       });
 
-      // ── 3. VẼ TÁC TỬ PIXEL AGENT TO (136px, TĂNG KÍCH THƯỚC THEO YÊU CẦU) MẮT TO NGẠC NHIÊN ──
-      const agentSize = 136;
+      // ── 3. VẼ TÁC TỬ PIXEL AGENT CÂN ĐỐI THEO BÁN KÍNH QUỸ ĐẠO (TRÁNH CHỒNG CHÉO TRÊN MOBILE) ──
+      const agentSize = isCompact ? Math.min(116, Math.max(76, Math.round(orbitRadius * 0.56))) : 136;
       drawBigPixelAgent({
         x: centerX,
         y: centerY + bob,
@@ -459,17 +465,21 @@ export const HeroCompanionMotion = ({ activeLang = 'vi' }) => {
       if (badgeAlpha > 0.01) {
         drawBadge({
           x: centerX,
-          y: centerY + bob - agentSize / 2 - 18,
+          y: centerY + bob - agentSize / 2 - (isCompact ? 16 : 18),
           text: badgeText,
           alpha: badgeAlpha,
-          type: badgeType
+          type: badgeType,
+          compact: isCompact
         });
       }
     };
 
     return attachCanvasMotionLifecycle({
       canvas,
-      getHeight: () => 540,
+      getHeight: () => {
+        const w = canvas.parentElement?.clientWidth || 540;
+        return w < 500 ? Math.max(336, Math.min(430, Math.round(w * 0.98))) : 540;
+      },
       onDraw: drawFrame,
       threshold: 0.05
     });

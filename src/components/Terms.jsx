@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Menu, X, ChevronRight, Terminal, ShieldAlert } from 'lucide-react';
+import { Breadcrumb } from './ui/Breadcrumb';
 
 const SECTIONS = (lang) => {
   const isVi = lang === 'vi';
@@ -546,23 +547,26 @@ export const Terms = ({ activeLang = 'vi' }) => {
             setSidebarOpen(true);
           }}
           onMouseEnter={() => setIsBtnVisible(true)}
-          className={`lg:hidden sticky top-[76px] ml-4 mt-4 z-30 p-2 rounded-lg bg-[#07090D]/90 backdrop-blur-md hover:bg-white/10 text-white border border-white/15 transition-all duration-500 cursor-pointer flex items-center justify-center shadow-lg active:scale-95 self-start ${
-            isBtnVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-30 scale-90 hover:opacity-100'
+          className={`lg:hidden sticky top-[76px] ml-4 mt-4 z-30 min-h-[44px] px-4 py-2 rounded-full bg-[#07090D]/92 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md hover:bg-white/10 [html[data-theme='light']_&]:hover:bg-slate-100 text-white [html[data-theme='light']_&]:text-slate-900 border border-white/15 [html[data-theme='light']_&]:border-slate-300 transition-all duration-300 cursor-pointer flex items-center gap-2 shadow-lg active:scale-95 self-start ${
+            isBtnVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-80 scale-95 hover:opacity-100'
           }`}
           aria-label="Toggle Menu"
         >
-          <Menu size={18} className="text-white" />
+          <Menu size={16} className="text-white [html[data-theme='light']_&]:text-slate-900" />
+          <span className="text-xs font-sans font-medium">{isVi ? 'Mục lục' : 'Menu'}</span>
         </button>
 
         {/* Main Content Area (Docs UI Style) */}
-        <main className="flex-1 px-6 md:px-12 lg:px-16 py-10 max-w-3xl xl:max-w-4xl w-full relative min-h-[500px]">
+        <main className="flex-1 px-4 sm:px-6 md:px-12 lg:px-16 py-6 sm:py-10 max-w-3xl xl:max-w-4xl w-full relative min-h-[500px]">
           {/* Header */}
           <div className="mb-8">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono text-white mb-2 font-bold uppercase tracking-wider">
-              <span>I2FLABS</span>
-              <span className="text-slate-600">/</span>
-              <span>AEVUM OS</span>
-            </div>
+            <Breadcrumb
+              items={[
+                { label: isVi ? 'Trang chủ' : 'Home', href: '/', isBack: true },
+                { label: isVi ? 'Điều khoản Dịch vụ' : 'Terms of Service', active: true },
+              ]}
+              className="mb-3"
+            />
             <h1 className="text-3xl font-extrabold text-white [html[data-theme='light']_&]:text-slate-900 tracking-tight mb-4 font-display">
               {isVi ? 'Điều khoản Dịch vụ' : 'Terms of Service'}
             </h1>

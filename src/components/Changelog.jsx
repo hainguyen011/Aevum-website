@@ -6,13 +6,13 @@ import {
   MessageSquare,
   Lock,
   CheckCircle2,
-  ArrowLeft,
   X,
   ExternalLink,
   ChevronRight,
   FileText,
   ChevronDown
 } from 'lucide-react';
+import { Breadcrumb } from './ui/Breadcrumb';
 import { ReleaseService } from '../services/ReleaseService';
 import { supabase } from '../services/supabaseClient';
 import {
@@ -517,25 +517,26 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
       <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14">
 
         {/* Top Breadcrumb & Home Link */}
-        <div className="flex items-center justify-between pb-4 mb-6">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => onNavigate && onNavigate('landing')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-100 text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-700 hover:text-white [html[data-theme='light']_&]:hover:text-slate-950 transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isVi ? 'Trang chủ' : 'Home'}</span>
-            </button>
-            <span className="text-slate-600 [html[data-theme='light']_&]:text-slate-300">/</span>
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-400 [html[data-theme='light']_&]:text-slate-500 font-semibold">
-              {isVi ? 'Nhật ký phát hành' : 'Changelog'}
+        <Breadcrumb
+          items={[
+            {
+              label: isVi ? 'Trang chủ' : 'Home',
+              href: '/',
+              isBack: true,
+              onClick: () => onNavigate && onNavigate('landing'),
+            },
+            {
+              label: isVi ? 'Nhật ký phát hành' : 'Changelog',
+              active: true,
+            },
+          ]}
+          rightSlot={
+            <span className="text-[11px] sm:text-xs font-mono text-slate-500 whitespace-nowrap">
+              {releases.length} {isVi ? 'bản cập nhật' : 'releases'}
             </span>
-          </div>
-
-          <span className="text-xs font-mono text-slate-500">
-            {releases.length} {isVi ? 'bản cập nhật' : 'releases'}
-          </span>
-        </div>
+          }
+          className="pb-3 mb-5"
+        />
 
         {/* Editorial Header Section */}
         <div className="space-y-4 mb-10 text-left">
@@ -545,8 +546,8 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
             <span>RELEASES & CHANGELOG</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-2">
-            <div className="space-y-2">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-6 pb-2">
+            <div className="space-y-2 min-w-0 flex-1">
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-normal tracking-[-0.03em] text-white [html[data-theme='light']_&]:text-slate-900 leading-[1.12]">
                 {isVi ? 'Nhật ký cập nhật' : 'Changelog'}
               </h1>
@@ -558,54 +559,56 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
             </div>
 
             {/* Segmented Filter Pills */}
-            <div className="inline-flex items-center p-1 rounded-full bg-transparent border border-white/10 [html[data-theme='light']_&]:border-slate-200 text-xs sm:text-sm font-mono shrink-0 self-start sm:self-end">
-              <button
-                type="button"
-                onClick={() => setActiveTab('all')}
-                className={`min-h-[44px] py-2 px-4 rounded-full transition-colors cursor-pointer ${activeTab === 'all'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
-                  : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900 font-normal'
-                  }`}
-              >
-                {isVi ? `Tất cả (${tabCounts.all})` : `All (${tabCounts.all})`}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('community')}
-                className={`min-h-[44px] py-2 px-4 rounded-full transition-colors cursor-pointer ${activeTab === 'community'
-                  ? 'bg-white text-slate-950 font-semibold shadow-sm [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
-                  : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900 font-normal'
-                  }`}
-              >
-                {isVi ? `Cộng đồng (${tabCounts.community})` : `Community (${tabCounts.community})`}
-              </button>
-
-              {isDevUser && (
+            <div className="w-full md:w-auto max-w-full overflow-x-auto no-scrollbar md:overflow-visible md:shrink-0 self-start md:self-end pb-1 md:pb-0">
+              <div className="inline-flex items-center p-1 rounded-full bg-transparent border border-white/10 [html[data-theme='light']_&]:border-slate-200 text-xs sm:text-sm font-mono shrink-0">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('developer')}
-                  className={`min-h-[44px] py-2 px-4 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab === 'developer'
+                  onClick={() => setActiveTab('all')}
+                  className={`min-h-[44px] py-2 px-3.5 sm:px-4 rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${activeTab === 'all'
                     ? 'bg-white text-slate-950 font-semibold shadow-sm [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
                     : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900 font-normal'
                     }`}
                 >
-                  <Lock size={12} />
-                  <span>Dev ({tabCounts.developer})</span>
+                  {isVi ? `Tất cả (${tabCounts.all})` : `All (${tabCounts.all})`}
                 </button>
-              )}
 
-              {!user && onOpenAuthModal && (
                 <button
                   type="button"
-                  onClick={onOpenAuthModal}
-                  className="min-h-[44px] py-2 px-4 rounded-full transition-colors cursor-pointer flex items-center gap-1.5 text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 font-normal"
-                  title={isVi ? 'Đăng nhập tài khoản Developer để xem kênh Dev nội bộ' : 'Sign in as a Developer to unlock internal dev releases'}
+                  onClick={() => setActiveTab('community')}
+                  className={`min-h-[44px] py-2 px-3.5 sm:px-4 rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${activeTab === 'community'
+                    ? 'bg-white text-slate-950 font-semibold shadow-sm [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
+                    : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900 font-normal'
+                    }`}
                 >
-                  <Lock size={12} />
-                  <span>{isVi ? 'Dev Test' : 'Dev Login'}</span>
+                  {isVi ? `Cộng đồng (${tabCounts.community})` : `Community (${tabCounts.community})`}
                 </button>
-              )}
+
+                {isDevUser && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('developer')}
+                    className={`min-h-[44px] py-2 px-3.5 sm:px-4 rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab === 'developer'
+                      ? 'bg-white text-slate-950 font-semibold shadow-sm [html[data-theme="light"]_&]:bg-slate-900 [html[data-theme="light"]_&]:text-white'
+                      : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900 font-normal'
+                      }`}
+                  >
+                    <Lock size={12} />
+                    <span>Dev ({tabCounts.developer})</span>
+                  </button>
+                )}
+
+                {!user && onOpenAuthModal && (
+                  <button
+                    type="button"
+                    onClick={onOpenAuthModal}
+                    className="min-h-[44px] py-2 px-3.5 sm:px-4 rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer flex items-center gap-1.5 text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 font-normal"
+                    title={isVi ? 'Đăng nhập tài khoản Developer để xem kênh Dev nội bộ' : 'Sign in as a Developer to unlock internal dev releases'}
+                  >
+                    <Lock size={12} />
+                    <span>{isVi ? 'Dev Test' : 'Dev Login'}</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -643,7 +646,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                     key="win-btn"
                     href={actions.windows.url}
                     onClick={(e) => handleReleaseDownloadClick(e, actions.windows.url, actions.windows.name, release)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-200 text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-black font-semibold text-xs transition-colors cursor-pointer shadow-sm select-none"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full bg-white hover:bg-slate-200 text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-black font-semibold text-xs transition-colors cursor-pointer shadow-sm select-none"
                     title={actions.windows.name}
                   >
                     <WindowsIcon size={13} className="shrink-0" />
@@ -664,7 +667,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                       <a
                         href={actions.mac.primaryUrl}
                         onClick={(e) => handleReleaseDownloadClick(e, actions.mac.primaryUrl, actions.mac.primaryName, release)}
-                        className={`inline-flex items-center gap-1.5 py-1.5 cursor-pointer ${hasMultipleOptions ? 'pl-3.5 pr-2' : 'px-3.5'}`}
+                        className={`inline-flex items-center gap-1.5 py-2 min-h-[40px] cursor-pointer ${hasMultipleOptions ? 'pl-3.5 pr-2' : 'px-3.5'}`}
                         title={actions.mac.primaryName}
                       >
                         <AppleIcon size={13} className="shrink-0" />
@@ -680,7 +683,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                             e.stopPropagation();
                             setOpenMacMenuId(openMacMenuId === releaseKey ? null : releaseKey);
                           }}
-                          className="pr-2.5 pl-1.5 py-1.5 border-l border-slate-950/15 [html[data-theme='light']_&]:border-white/20 hover:opacity-75 transition-opacity cursor-pointer flex items-center justify-center"
+                          className="pr-3 pl-2 py-2 min-h-[40px] border-l border-slate-950/15 [html[data-theme='light']_&]:border-white/20 hover:opacity-75 transition-opacity cursor-pointer flex items-center justify-center"
                           aria-label="Chọn bản macOS Intel hoặc Apple Silicon"
                           title="Tùy chọn: Apple Silicon (.dmg) hoặc Mac Intel (.dmg)"
                         >
@@ -696,7 +699,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                     {openMacMenuId === releaseKey && hasMultipleOptions && (
                       <div
                         onClick={(e) => e.stopPropagation()}
-                        className="absolute top-full mt-2 left-0 w-72 rounded-2xl bg-[#0F1118] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 shadow-2xl z-40 p-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 text-left"
+                        className="absolute top-full mt-2 left-0 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0F1118] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 shadow-2xl z-40 p-2 backdrop-blur-md animate-in fade-in zoom-in-95 duration-150 text-left"
                       >
                         <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 [html[data-theme='light']_&]:text-slate-500 border-b border-white/5 [html[data-theme='light']_&]:border-slate-100 flex items-center justify-between">
                           <span>macOS Releases</span>
@@ -801,7 +804,7 @@ export function Changelog({ activeLang, onNavigate, userProfile, user, onOpenAut
                           key={item.id}
                           href={item.url}
                           onClick={(e) => handleReleaseDownloadClick(e, item.url, item.name, release)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-200 text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-black font-semibold text-xs transition-colors cursor-pointer shadow-sm select-none"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-full bg-white hover:bg-slate-200 text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:text-white [html[data-theme='light']_&]:hover:bg-black font-semibold text-xs transition-colors cursor-pointer shadow-sm select-none"
                           title={item.name}
                         >
                           <LinuxIcon size={13} className="shrink-0" />

@@ -485,7 +485,7 @@ export function App({
   // Helper scroll function
   const scrollToTarget = (target, offset = -80) => {
     if (window.lenis) {
-      window.lenis.scrollTo(target, { offset, duration: 1.2 });
+      window.lenis.scrollTo(target, { offset, duration: 0.75 });
     } else if (typeof target === 'string') {
       const el = document.querySelector(target);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -502,7 +502,7 @@ export function App({
       const el = document.getElementById(target);
       if (el) {
         if (window.lenis) {
-          window.lenis.scrollTo(el, { offset: -80, duration: 1.2 });
+          window.lenis.scrollTo(el, { offset: -80, duration: 0.75 });
         } else {
           el.scrollIntoView({ behavior: 'smooth' });
         }
@@ -899,168 +899,169 @@ export function App({
       )}
 
       {/* 3D Slide-in Mobile Drawer (Fixed to Viewport 100vh) */}
-      <div className={`mobile-drawer lg:hidden bg-[#07080c] ${isMobileMenuOpen ? 'open' : ''}`}>
+      <div className={`mobile-drawer lg:hidden bg-[#07080c] [html[data-theme='light']_&]:bg-white ${isMobileMenuOpen ? 'open' : ''}`}>
         {/* Fixed Top Header for Logo & Search Bar */}
-        <div className="shrink-0 bg-[#07080c] pt-4 pb-3 px-4 space-y-3 z-10">
+        <div className="shrink-0 bg-[#07080c] [html[data-theme='light']_&]:bg-white pt-4 pb-3 px-4 space-y-3 z-10 border-b border-white/[0.06] [html[data-theme='light']_&]:border-slate-200/80">
           {/* Top Row: Logo Aevum OS */}
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end min-h-[44px]">
             {/* Logo Aevum OS */}
             <a
               href="#"
               onClick={(e) => { e.preventDefault(); setIsMobileMenuOpen(false); handleNavigate('landing'); }}
-              className="flex items-center gap-2 text-decoration-none group shrink-0"
+              className="flex items-center gap-2 text-decoration-none group shrink-0 min-h-[44px]"
             >
               <img
                 src={logoImg}
                 alt="Aevum OS Logo"
-                className="w-6 h-6 object-contain"
+                className="w-6 h-6 object-contain [html[data-theme='light']_&]:brightness-0"
               />
-              <span className="font-extrabold text-sm text-white tracking-wider font-display whitespace-nowrap">
+              <span className="font-extrabold text-sm text-white [html[data-theme='light']_&]:text-slate-900 tracking-wider font-display whitespace-nowrap">
                 AEVUM OS
               </span>
             </a>
           </div>
 
           {/* Search Bar */}
-          <div
+          <button
+            type="button"
             onClick={() => { setIsMobileMenuOpen(false); setIsSearchOpen(true); }}
-            className="flex items-center bg-white/[0.04] rounded-md px-3.5 py-2.5 min-h-[44px] text-xs text-slate-300 font-mono gap-2 hover:bg-white/[0.07] transition-colors cursor-pointer"
+            className="w-full flex items-center bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 rounded-lg px-3.5 py-2.5 min-h-[44px] text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-700 font-mono gap-2 hover:bg-white/[0.07] [html[data-theme='light']_&]:hover:bg-slate-200/80 border border-white/[0.08] [html[data-theme='light']_&]:border-slate-200 transition-colors cursor-pointer"
           >
-            <Search size={14} className="text-slate-400 shrink-0" />
-            <span className="flex-1 text-left text-slate-400">{t.navbar.searchPlaceholder}</span>
-          </div>
+            <Search size={14} className="text-slate-400 [html[data-theme='light']_&]:text-slate-500 shrink-0" />
+            <span className="flex-1 text-left text-slate-400 [html[data-theme='light']_&]:text-slate-600 truncate">{t.navbar.searchPlaceholder}</span>
+          </button>
         </div>
 
         {/* Scrollable Drawer Navigation Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-6" data-lenis-prevent>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]" data-lenis-prevent>
           {/* Navigation Links */}
-          <div className="flex flex-col space-y-4 drawer-nav-list">
+          <div className="flex flex-col space-y-1.5 drawer-nav-list">
             <a
               href="#mission"
               onClick={(e) => handleNavLink(e, 'mission')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.mission}
             </a>
             <a
               href="#value-props"
               onClick={(e) => handleNavLink(e, 'value-props')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.valueProps}
             </a>
             <a
               href="#co-evolution"
               onClick={(e) => handleNavLink(e, 'co-evolution')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.coEvolution}
             </a>
             <a
               href="#workflow"
               onClick={(e) => handleNavLink(e, 'workflow')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.workflow}
             </a>
             <a
               href="#metrics"
               onClick={(e) => handleNavLink(e, 'metrics')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.metrics}
             </a>
             <a
               href="#ioa-roadmap"
               onClick={(e) => handleNavLink(e, 'ioa-roadmap')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.roadmap}
             </a>
             <a
               href="#faq"
               onClick={(e) => handleNavLink(e, 'faq')}
-              className="text-right text-lg font-bold text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide py-1"
+              className="w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold text-slate-200 hover:text-white hover:bg-white/[0.04] active:bg-white/[0.08] [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
             >
               {t.navbar.faq}
             </a>
 
             {/* Standalone Pages UI Block (PRICING, DOCUMENTATION, ABOUT, CHANGELOG, DISCUSSIONS) */}
-            <div className="flex flex-col space-y-4 mt-5">
+            <div className="flex flex-col space-y-1.5 mt-3 pt-3 border-t border-white/[0.06] [html[data-theme='light']_&]:border-slate-200/80">
               <button
                 onClick={() => { setIsMobileMenuOpen(false); handleNavigate('pricing'); }}
-                className={`text-right text-lg font-bold transition-colors uppercase tracking-wide py-1 ${currentPage === 'pricing' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
+                className={`w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold transition-colors uppercase tracking-wide hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 ${currentPage === 'pricing' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
                   }`}
               >
                 {t.navbar.pricing}
               </button>
               <button
                 onClick={() => { setIsMobileMenuOpen(false); handleNavigate('docs'); }}
-                className={`text-right text-lg font-bold transition-colors uppercase tracking-wide py-1 ${currentPage === 'docs' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
+                className={`w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold transition-colors uppercase tracking-wide hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 ${currentPage === 'docs' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
                   }`}
               >
                 {t.navbar.docs}
               </button>
               <button
                 onClick={() => { setIsMobileMenuOpen(false); handleNavigate('about'); }}
-                className={`text-right text-lg font-bold transition-colors uppercase tracking-wide py-1 ${currentPage === 'about' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
+                className={`w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold transition-colors uppercase tracking-wide hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 ${currentPage === 'about' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
                   }`}
               >
                 {t.navbar.about}
               </button>
               <button
                 onClick={() => { setIsMobileMenuOpen(false); handleNavigate('changelog'); }}
-                className={`text-right text-lg font-bold transition-colors uppercase tracking-wide py-1 ${currentPage === 'changelog' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
+                className={`w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold transition-colors uppercase tracking-wide hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 ${currentPage === 'changelog' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
                   }`}
               >
                 {activeLang === 'vi' ? 'Nhật ký cập nhật' : 'Changelog'}
               </button>
               <button
                 onClick={() => { setIsMobileMenuOpen(false); handleNavigate('discussions'); }}
-                className={`text-right text-lg font-bold transition-colors uppercase tracking-wide py-1 ${currentPage === 'discussions' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
+                className={`w-full min-h-[44px] flex items-center justify-end px-2.5 rounded-lg text-right text-base font-bold transition-colors uppercase tracking-wide hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100 ${currentPage === 'discussions' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-700 [html[data-theme="light"]_&]:hover:text-black'
                   }`}
               >
                 {activeLang === 'vi' ? 'Thảo luận' : 'Discussions'}
               </button>
 
-              <div className="my-2"></div>
+              <div className="my-1.5 border-t border-white/[0.06] [html[data-theme='light']_&]:border-slate-200/80"></div>
 
               {user ? (
                 <button
                   onClick={() => { setIsMobileMenuOpen(false); setIsAuthModalOpen(true); }}
-                  className="text-right text-lg font-bold text-white hover:text-slate-200 [html[data-theme='light']_&]:text-slate-900 transition-colors uppercase tracking-wide flex items-center justify-end gap-2 py-1"
+                  className="w-full min-h-[44px] flex items-center justify-end gap-2 px-2.5 rounded-lg text-right text-base font-bold text-white hover:text-slate-200 hover:bg-white/[0.04] [html[data-theme='light']_&]:text-slate-900 [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
                 >
                   <User size={16} className="text-white [html[data-theme='light']_&]:text-slate-900" />
-                  <span className="max-w-[120px] truncate">{user.email.split('@')[0]}</span>
+                  <span className="max-w-[140px] truncate">{user.email.split('@')[0]}</span>
                 </button>
               ) : (
                 <button
                   onClick={() => { setIsMobileMenuOpen(false); setIsAuthModalOpen(true); }}
-                  className="text-right text-lg font-bold text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-black transition-colors uppercase tracking-wide flex items-center justify-end gap-2 py-1"
+                  className="w-full min-h-[44px] flex items-center justify-end gap-2 px-2.5 rounded-lg text-right text-base font-bold text-slate-300 hover:text-white hover:bg-white/[0.04] [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-black [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors uppercase tracking-wide"
                 >
-                  <User size={16} className="text-slate-400" />
+                  <User size={16} className="text-slate-400 [html[data-theme='light']_&]:text-slate-600" />
                   <span>{activeLang === 'vi' ? 'Đăng nhập' : 'Sign In'}</span>
                 </button>
               )}
             </div>
 
             {/* Bottom Controls Row: Close Button, Theme Switcher & Language Switcher */}
-            <div className="flex justify-between items-center text-xs font-mono pt-4 mt-2">
+            <div className="flex justify-between items-center text-xs font-mono pt-4 mt-2 border-t border-white/[0.06] [html[data-theme='light']_&]:border-slate-200/80">
               {/* Close Button at the end */}
               <button
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label={activeLang === 'vi' ? 'Đóng bảng điều hướng' : 'Close navigation menu'}
-                className="flex items-center gap-1.5 text-slate-400 hover:text-white transition-colors font-bold uppercase py-1 px-2.5 rounded-md hover:bg-white/5 text-xs cursor-pointer"
+                className="flex items-center gap-1.5 min-h-[44px] text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors font-bold uppercase px-3 rounded-lg hover:bg-white/5 [html[data-theme='light']_&]:hover:bg-slate-100 text-xs cursor-pointer"
               >
-                <X size={14} className="shrink-0 text-slate-400" />
+                <X size={14} className="shrink-0" />
                 <span>{activeLang === 'vi' ? 'Đóng' : 'Close'}</span>
               </button>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
                 {/* Theme Mode Toggle Button (Icon-Only GPU-Accelerated Smooth Transition) */}
                 <button
                   onClick={(e) => handleToggleTheme(e)}
-                  className="theme-toggle-btn"
+                  className="theme-toggle-btn min-w-[44px] min-h-[44px] flex items-center justify-center"
                   title={theme === 'dark' ? "Light Mode" : "Dark Mode"}
                   aria-label="Toggle Theme Mode"
                 >
@@ -1071,17 +1072,17 @@ export function App({
                 </button>
 
                 {/* Language Switcher */}
-                <div className="flex items-center gap-2 border-l border-white/10 pl-3">
+                <div className="flex items-center gap-1 border-l border-white/10 [html[data-theme='light']_&]:border-slate-200 pl-2">
                   <button
                     onClick={() => { setActiveLang('vi'); setIsMobileMenuOpen(false); }}
-                    className={`transition-colors font-bold min-h-[44px] px-2 cursor-pointer ${activeLang === 'vi' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-400 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-black'}`}
+                    className={`transition-colors font-bold min-h-[44px] min-w-[38px] rounded-md cursor-pointer ${activeLang === 'vi' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-400 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-black'}`}
                   >
                     VI
                   </button>
                   <span className="text-white/10 [html[data-theme='light']_&]:text-slate-300 text-xs">/</span>
                   <button
                     onClick={() => { setActiveLang('en'); setIsMobileMenuOpen(false); }}
-                    className={`transition-colors font-bold min-h-[44px] px-2 cursor-pointer ${activeLang === 'en' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-400 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-black'}`}
+                    className={`transition-colors font-bold min-h-[44px] min-w-[38px] rounded-md cursor-pointer ${activeLang === 'en' ? 'text-white [html[data-theme="light"]_&]:text-slate-900 underline underline-offset-4' : 'text-slate-400 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-black'}`}
                   >
                     EN
                   </button>

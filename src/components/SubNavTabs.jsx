@@ -99,7 +99,7 @@ export const SubNavTabs = ({ activeLang = 'en', onNavigate }) => {
       <span id="architecture" className="absolute -top-20" />
 
       {/* ── Section Header ── */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 mb-12 sm:mb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 mb-10 sm:mb-16">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl text-left">
             <span className="subnav-kicker text-xs sm:text-[13px] font-sans text-white [html[data-theme='light']_&]:text-slate-900 font-semibold tracking-widest uppercase block">
@@ -120,11 +120,11 @@ export const SubNavTabs = ({ activeLang = 'en', onNavigate }) => {
           </div>
 
           {/* Filter Pill Controls */}
-          <div className="flex items-center gap-3 self-start md:self-end">
-            <div className="flex items-center p-1 rounded-full bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-200/70 border border-white/10 [html[data-theme='light']_&]:border-slate-300/80 text-xs font-sans">
+          <div className="flex items-center gap-3 self-start md:self-end w-full md:w-auto max-w-full overflow-x-auto no-scrollbar md:overflow-visible md:shrink-0 pb-1 md:pb-0">
+            <div className="inline-flex items-center p-1 rounded-full bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-200/70 border border-white/10 [html[data-theme='light']_&]:border-slate-300/80 text-xs font-sans shrink-0">
               <button
                 onClick={() => setActiveCategory('all')}
-                className={`px-3.5 py-1.5 rounded-full transition-colors duration-200 cursor-pointer font-medium ${
+                className={`px-3.5 py-2 min-h-[38px] rounded-full transition-colors duration-200 cursor-pointer font-medium whitespace-nowrap shrink-0 ${
                   activeCategory === 'all'
                     ? 'bg-white text-black [html[data-theme="light"]_&]:bg-white [html[data-theme="light"]_&]:text-slate-900 [html[data-theme="light"]_&]:shadow-sm'
                     : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900'
@@ -139,7 +139,7 @@ export const SubNavTabs = ({ activeLang = 'en', onNavigate }) => {
                     setActiveId('kernel-mcp');
                   }
                 }}
-                className={`px-3.5 py-1.5 rounded-full transition-colors duration-200 cursor-pointer font-medium ${
+                className={`px-3.5 py-2 min-h-[38px] rounded-full transition-colors duration-200 cursor-pointer font-medium whitespace-nowrap shrink-0 ${
                   activeCategory === 'core'
                     ? 'bg-white text-black [html[data-theme="light"]_&]:bg-white [html[data-theme="light"]_&]:text-slate-900 [html[data-theme="light"]_&]:shadow-sm'
                     : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900'
@@ -154,7 +154,7 @@ export const SubNavTabs = ({ activeLang = 'en', onNavigate }) => {
                     setActiveId('autonomous-squads');
                   }
                 }}
-                className={`px-3.5 py-1.5 rounded-full transition-colors duration-200 cursor-pointer font-medium ${
+                className={`px-3.5 py-2 min-h-[38px] rounded-full transition-colors duration-200 cursor-pointer font-medium whitespace-nowrap shrink-0 ${
                   activeCategory === 'mesh'
                     ? 'bg-white text-black [html[data-theme="light"]_&]:bg-white [html[data-theme="light"]_&]:text-slate-900 [html[data-theme="light"]_&]:shadow-sm'
                     : 'text-slate-300 hover:text-white [html[data-theme="light"]_&]:text-slate-600 [html[data-theme="light"]_&]:hover:text-slate-900'
@@ -168,7 +168,7 @@ export const SubNavTabs = ({ activeLang = 'en', onNavigate }) => {
       </div>
 
       {/* ── Main Google DeepMind 2-Column Grid Layout with Sticky Left Panel ── */}
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-16 items-start relative">
           
           {/* ════════════ LEFT COLUMN: Main Featured Subsystem (Sticky & Vertically Centered) ════════════ */}

@@ -135,303 +135,277 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
     };
 
     // ── 2. DRAW COLLABORATIVE DREAM HOUSE ARCHITECTURE TRÊN BẢNG ──
-    // Vẽ lũy tiến theo từng bước (activeStep: 0..4)
+    // Chiếu trục đo kiến trúc đồng nhất (True Oblique Axonometric CAD + Painter Occlusion)
+    // Đảm bảo mọi cạnh mái, tường, cửa sổ và nền sân khớp đỉnh 100%, không cắt đè nét chéo
     const drawCollaborativeHouse = (ox, oy, activeStep) => {
       const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
+      const boardFill = isLight ? '#F1F5F9' : '#080A12';
+      const ink = isLight ? '#0F172A' : '#FFFFFF';
+      const subtleInk = isLight ? 'rgba(15, 23, 42, 0.35)' : 'rgba(255, 255, 255, 0.38)';
+
+      // Chiếu điểm 3D (x: ngang mặt tiền, y: chiều sâu ra sau-phải, z: chiều cao thẳng đứng)
+      const p = (x, y, z = 0) => ({
+        x: ox + x + y * 0.56,
+        y: oy - z - y * 0.28 + x * 0.035,
+      });
+
+      const tracePoly = (pts) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.closePath();
+      };
+
+      const paintFace = (pts, fill = boardFill, stroke = ink, lw = 1.3) => {
+        tracePoly(pts);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lw;
+          ctx.stroke();
+        }
+      };
+
+      const drawSeg = (a, b, stroke = ink, lw = 1.2) => {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      };
+
+      const drawFrontWindow = (x1, x2, y, z1, z2, cols = 2, rows = 2) => {
+        paintFace([p(x1, y, z1), p(x2, y, z1), p(x2, y, z2), p(x1, y, z2)], boardFill, ink, 1.15);
+        for (let c = 1; c < cols; c++) {
+          const cx = x1 + ((x2 - x1) * c) / cols;
+          drawSeg(p(cx, y, z1), p(cx, y, z2), subtleInk, 0.95);
+        }
+        for (let r = 1; r < rows; r++) {
+          const rz = z1 + ((z2 - z1) * r) / rows;
+          drawSeg(p(x1, y, rz), p(x2, y, rz), subtleInk, 0.95);
+        }
+      };
+
       ctx.save();
-      ctx.strokeStyle = isLight ? '#0F172A' : '#FFFFFF';
-      ctx.fillStyle = isLight ? '#0F172A' : '#FFFFFF';
-      ctx.lineWidth = 1.35;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
       // ───────────────────────────────────────────────
-      // LAYER 1: KHẢO SÁT & NỀN MÓNG (Luôn vẽ từ bước 0 trở đi)
+      // LAYER 1: KHẢO SÁT & NỀN MÓNG (Bước 0 trở đi)
       // ───────────────────────────────────────────────
       if (activeStep >= 0) {
-        // Bệ sân vườn (Foundation plinth / lawn slab)
-        ctx.beginPath();
-        // Mặt trên bệ sân
-        ctx.moveTo(ox - 138, oy + 28);
-        ctx.lineTo(ox - 32, oy + 50);
-        ctx.lineTo(ox + 142, oy + 32);
-        ctx.lineTo(ox + 82, oy + 12);
-        ctx.lineTo(ox - 88, oy + 8);
-        ctx.closePath();
-        ctx.stroke();
+        // Bệ nền sân vườn 3D (mặt trên, mặt trước, mặt phải)
+        paintFace(
+          [p(-106, -24, 0), p(88, -24, 0), p(88, 62, 0), p(-106, 62, 0)],
+          boardFill,
+          ink,
+          1.25
+        );
+        paintFace(
+          [p(-106, -24, 0), p(88, -24, 0), p(88, -24, -4), p(-106, -24, -4)],
+          boardFill,
+          ink,
+          1.2
+        );
+        paintFace(
+          [p(88, -24, 0), p(88, 62, 0), p(88, 62, -4), p(88, -24, -4)],
+          boardFill,
+          ink,
+          1.2
+        );
 
-        // Độ dày 3D bệ sân (Downward extrusion)
-        ctx.beginPath();
-        ctx.moveTo(ox - 138, oy + 28);
-        ctx.lineTo(ox - 138, oy + 32);
-        ctx.lineTo(ox - 32, oy + 54);
-        ctx.lineTo(ox + 142, oy + 36);
-        ctx.lineTo(ox + 142, oy + 32);
-        ctx.stroke();
-
-        // Đường gờ đứng ở góc trước
-        ctx.beginPath();
-        ctx.moveTo(ox - 32, oy + 50);
-        ctx.lineTo(ox - 32, oy + 54);
-        ctx.stroke();
-
-        // Bậc tam cấp trước sảnh chính (Front steps)
-        // Bậc 1 (dưới cùng)
-        ctx.strokeRect(ox - 38, oy + 38, 44, 3);
-        // Bậc 2
-        ctx.strokeRect(ox - 35, oy + 35, 38, 3);
-        // Bậc 3 (chiếu nghỉ sảnh)
-        ctx.strokeRect(ox - 32, oy + 32, 32, 3);
+        // Lối đi & bậc tam cấp trước sảnh
+        paintFace(
+          [p(-20, -24, 0), p(4, -24, 0), p(4, -10, 0), p(-20, -10, 0)],
+          boardFill,
+          subtleInk,
+          1.0
+        );
+        for (let s = 0; s < 3; s++) {
+          const sy = -18 + s * 3;
+          const sz = (s + 1) * 1.4;
+          paintFace(
+            [p(-17, sy, sz), p(1, sy, sz), p(1, sy + 2.5, sz), p(-17, sy + 2.5, sz)],
+            boardFill,
+            ink,
+            1.0
+          );
+        }
       }
 
       // ───────────────────────────────────────────────
-      // LAYER 2: KIẾN TRÚC & KẾT CẤU TƯỜNG (Từ bước 1 trở đi)
+      // LAYER 2: KIẾN TRÚC & KẾT CẤU TƯỜNG (Bước 1 trở đi)
+      // Sơn từ sau ra trước để nét nền phía sau bị che tự nhiên 100%
       // ───────────────────────────────────────────────
       if (activeStep >= 1) {
-        // GIAN GIỮA (Khối 2 tầng chính)
-        ctx.beginPath();
-        // Tường mặt tiền gian giữa
-        ctx.moveTo(ox - 28, oy + 32);
-        ctx.lineTo(ox + 14, oy + 34);
-        ctx.lineTo(ox + 14, oy - 26);
-        ctx.lineTo(ox - 7, oy - 58);
-        ctx.lineTo(ox - 28, oy - 28);
-        ctx.closePath();
-        ctx.stroke();
+        // 1. Khối 2 tầng bên trái (thụt nhẹ ra sau y = 6)
+        paintFace(
+          [p(-68, 6, 0), p(-28, 6, 0), p(-28, 6, 52), p(-68, 6, 52)],
+          boardFill,
+          ink,
+          1.3
+        );
 
-        // Tường hồi bên phải gian giữa (nhô cao trên mái gara)
-        ctx.beginPath();
-        ctx.moveTo(ox + 14, oy - 26);
-        ctx.lineTo(ox + 46, oy - 38);
-        ctx.lineTo(ox + 46, oy - 10);
-        ctx.stroke();
+        // 2. Khối 2 tầng trung tâm (x: -28..12, y: 0..50, mái cao z: 54..82)
+        // Mặt hồi bên phải trước (y: 0..50)
+        paintFace(
+          [p(12, 0, 0), p(12, 50, 0), p(12, 50, 54), p(12, 0, 54)],
+          boardFill,
+          ink,
+          1.3
+        );
+        // Mặt tiền đầu hồi ngũ giác (y = 0)
+        paintFace(
+          [p(-28, 0, 0), p(12, 0, 0), p(12, 0, 54), p(-8, 0, 82), p(-28, 0, 54)],
+          boardFill,
+          ink,
+          1.35
+        );
 
-        // GIAN TRÁI (Khối 2 tầng thụt lùi)
-        // Tường mặt tiền gian trái
-        ctx.beginPath();
-        ctx.moveTo(ox - 66, oy + 26);
-        ctx.lineTo(ox - 28, oy + 32);
-        ctx.lineTo(ox - 28, oy - 20);
-        ctx.lineTo(ox - 66, oy - 26);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Tường hồi bên trái
-        ctx.beginPath();
-        ctx.moveTo(ox - 66, oy + 26);
-        ctx.lineTo(ox - 88, oy + 18);
-        ctx.lineTo(ox - 88, oy - 34);
-        ctx.lineTo(ox - 66, oy - 26);
-        ctx.stroke();
-
-        // GIAN PHẢI (Khối garage 1 tầng)
-        // Tường mặt tiền garage
-        ctx.beginPath();
-        ctx.moveTo(ox + 14, oy + 34);
-        ctx.lineTo(ox + 76, oy + 38);
-        ctx.lineTo(ox + 76, oy + 2);
-        ctx.lineTo(ox + 14, oy - 2);
-        ctx.closePath();
-        ctx.stroke();
-
-        // Tường hồi bên phải garage
-        ctx.beginPath();
-        ctx.moveTo(ox + 76, oy + 38);
-        ctx.lineTo(ox + 110, oy + 24);
-        ctx.lineTo(ox + 110, oy - 12);
-        ctx.lineTo(ox + 94, oy - 20);
-        ctx.lineTo(ox + 76, oy + 2);
-        ctx.stroke();
+        // 3. Khối Garage bên phải (x: 12..72, y: 2..48, cao tới mép mái z = 34, đỉnh hồi z = 50)
+        // Mặt hồi bên phải Garage (ngũ giác đều khớp mái)
+        paintFace(
+          [p(72, 2, 0), p(72, 48, 0), p(72, 48, 34), p(72, 25, 50), p(72, 2, 34)],
+          boardFill,
+          ink,
+          1.3
+        );
+        // Mặt tiền Garage (y = 2)
+        paintFace(
+          [p(12, 2, 0), p(72, 2, 0), p(72, 2, 34), p(12, 2, 34)],
+          boardFill,
+          ink,
+          1.3
+        );
       }
 
       // ───────────────────────────────────────────────
-      // LAYER 3: KỸ THUẬT MÁI & HIÊN ĐÓN (Từ bước 2 trở đi)
+      // LAYER 3: KỸ THUẬT MÁI & HIÊN ĐÓN (Bước 2 trở đi)
       // ───────────────────────────────────────────────
       if (activeStep >= 2) {
-        // Mái đầu hồi gian giữa (Pitched Center Gable)
-        ctx.beginPath();
-        ctx.moveTo(ox - 32, oy - 26);
-        ctx.lineTo(ox - 7, oy - 62);
-        ctx.lineTo(ox + 18, oy - 24);
-        ctx.stroke();
+        // Mái nghiêng khối trái (x: -71..-28, y: 4..28)
+        paintFace(
+          [p(-71, 4, 51), p(-28, 4, 51), p(-28, 28, 68), p(-71, 28, 68)],
+          boardFill,
+          ink,
+          1.3
+        );
 
-        // Viền diềm mái đôi đầu hồi
-        ctx.beginPath();
-        ctx.moveTo(ox - 28, oy - 28);
-        ctx.lineTo(ox - 7, oy - 58);
-        ctx.lineTo(ox + 14, oy - 26);
-        ctx.stroke();
+        // Mái khối Garage bên phải (x: 12..75, y: 0..25 -> khớp đỉnh tường hồi z=50)
+        paintFace(
+          [p(12, 0, 33), p(75, 0, 33), p(75, 25, 50), p(12, 25, 50)],
+          boardFill,
+          ink,
+          1.3
+        );
 
-        // Sống mái dốc nghiêng về sau
-        ctx.beginPath();
-        ctx.moveTo(ox - 7, oy - 62);
-        ctx.lineTo(ox + 26, oy - 70);
-        ctx.lineTo(ox + 48, oy - 38);
-        ctx.lineTo(ox + 18, oy - 24);
-        ctx.stroke();
+        // Mái khối chính trung tâm (Mặt mái phải + viền mái đầu hồi trước)
+        paintFace(
+          [p(-8, -3, 84), p(-8, 52, 84), p(15, 52, 53), p(15, -3, 53)],
+          boardFill,
+          ink,
+          1.35
+        );
+        // Đường sống nóc & viền diềm mái đầu hồi cân xứng
+        drawSeg(p(-31, -3, 53), p(-8, -3, 84), ink, 1.55);
+        drawSeg(p(-8, -3, 84), p(15, -3, 53), ink, 1.55);
+        drawSeg(p(-31, -3, 53), p(-28, 0, 54), ink, 1.15);
 
-        // Mái che hiên sảnh chính (Front Porch Canopy)
-        ctx.beginPath();
-        ctx.moveTo(ox - 34, oy + 12);
-        ctx.lineTo(ox - 7, oy + 4);
-        ctx.lineTo(ox + 14, oy + 14);
-        ctx.stroke();
-        // Mép dốc hiên đón
-        ctx.beginPath();
-        ctx.moveTo(ox - 34, oy + 14);
-        ctx.lineTo(ox + 14, oy + 16);
-        ctx.stroke();
-
-        // Hai cột chống hiên sảnh
-        ctx.beginPath();
-        ctx.moveTo(ox - 26, oy + 15);
-        ctx.lineTo(ox - 26, oy + 32);
-        ctx.moveTo(ox + 4, oy + 16);
-        ctx.lineTo(ox + 4, oy + 33);
-        ctx.stroke();
-
-        // Mái gian trái
-        ctx.beginPath();
-        ctx.moveTo(ox - 70, oy - 24);
-        ctx.lineTo(ox - 46, oy - 42);
-        ctx.lineTo(ox - 28, oy - 38);
-        ctx.stroke();
-
-        // Mái gian garage phải
-        ctx.beginPath();
-        ctx.moveTo(ox + 14, oy - 2);
-        ctx.lineTo(ox + 32, oy - 18);
-        ctx.lineTo(ox + 94, oy - 20);
-        ctx.lineTo(ox + 76, oy + 2);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(ox + 94, oy - 20);
-        ctx.lineTo(ox + 112, oy - 10);
-        ctx.stroke();
+        // Mái che hiên sảnh đón (x: -23..7, nhô trước y: -11..0)
+        paintFace(
+          [p(-23, -11, 25), p(7, -11, 25), p(-8, -11, 33)],
+          boardFill,
+          ink,
+          1.3
+        );
+        paintFace(
+          [p(-8, -11, 33), p(-8, 0, 33), p(7, 0, 25), p(7, -11, 25)],
+          boardFill,
+          ink,
+          1.25
+        );
+        // Hai cột chống hiên thẳng đứng cân xứng
+        drawSeg(p(-20, -10, 4), p(-20, -10, 25), ink, 1.4);
+        drawSeg(p(4, -10, 4), p(4, -10, 25), ink, 1.4);
       }
 
       // ───────────────────────────────────────────────
-      // LAYER 4: TIỆN NGHI, CỬA SỔ & CỬA TỰ ĐỘNG (Từ bước 3 trở đi)
+      // LAYER 4: CỬA SỔ, CỬA CHÍNH & CỬA CUỐN GARA (Bước 3 trở đi)
       // ───────────────────────────────────────────────
       if (activeStep >= 3) {
-        // Ô thoáng tròn áp mái (Round attic window)
+        // Ô thoáng tròn áp mái trung tâm (đặt đúng tâm đỉnh đầu hồi x = -8, y = 0, z = 67)
+        const atticC = p(-8, 0, 67);
+        ctx.fillStyle = boardFill;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.arc(ox - 7, oy - 44, 4, 0, Math.PI * 2);
+        ctx.arc(atticC.x, atticC.y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
-        // Nan chữ thập ô tròn
-        ctx.beginPath();
-        ctx.moveTo(ox - 7, oy - 48);
-        ctx.lineTo(ox - 7, oy - 40);
-        ctx.moveTo(ox - 11, oy - 44);
-        ctx.lineTo(ox - 3, oy - 44);
-        ctx.stroke();
+        drawSeg({ x: atticC.x - 4.2, y: atticC.y }, { x: atticC.x + 4.2, y: atticC.y }, subtleInk, 0.9);
+        drawSeg({ x: atticC.x, y: atticC.y - 4.2 }, { x: atticC.x, y: atticC.y + 4.2 }, subtleInk, 0.9);
 
-        // Cửa sổ 3 khoang tầng 2 gian giữa
-        const mwX = ox - 20;
-        const mwY = oy - 22;
-        ctx.strokeRect(mwX, mwY, 26, 17);
-        // Chia 3 khoang đứng
-        ctx.beginPath();
-        ctx.moveTo(mwX + 7, mwY);
-        ctx.lineTo(mwX + 7, mwY + 17);
-        ctx.moveTo(mwX + 19, mwY);
-        ctx.lineTo(mwX + 19, mwY + 17);
-        // Nan ngang khoang giữa
-        ctx.moveTo(mwX + 7, mwY + 8);
-        ctx.lineTo(mwX + 19, mwY + 8);
-        ctx.stroke();
+        // Cửa sổ 3 khoang tầng 2 khối chính
+        drawFrontWindow(-20, 4, 0, 33, 48, 3, 2);
 
-        // Cửa chính sảnh đón (dưới mái hiên)
-        const dX = ox - 16;
-        const dY = oy + 16;
-        ctx.strokeRect(dX, dY, 15, 16);
-        // Tay nắm cửa đứng
-        ctx.beginPath();
-        ctx.moveTo(dX + 12, dY + 6);
-        ctx.lineTo(dX + 12, dY + 10);
-        ctx.stroke();
+        // Cửa chính sảnh đón dưới mái hiên
+        paintFace([p(-14, 0, 4), p(-2, 0, 4), p(-2, 0, 22), p(-14, 0, 22)], boardFill, ink, 1.2);
+        drawSeg(p(-4.5, 0, 11), p(-4.5, 0, 14.5), ink, 1.3);
 
-        // Hai cụm cửa sổ 6 khoang gian trái
-        // Cửa sổ tầng 2 gian trái
-        const l2X = ox - 60;
-        const l2Y = oy - 22;
-        ctx.strokeRect(l2X, l2Y, 22, 16);
-        ctx.beginPath();
-        ctx.moveTo(l2X + 7, l2Y);
-        ctx.lineTo(l2X + 7, l2Y + 16);
-        ctx.moveTo(l2X + 15, l2Y);
-        ctx.lineTo(l2X + 15, l2Y + 16);
-        ctx.moveTo(l2X, l2Y + 8);
-        ctx.lineTo(l2X + 22, l2Y + 8);
-        ctx.stroke();
+        // Cửa sổ tầng 2 & tầng 1 khối trái
+        drawFrontWindow(-59, -37, 6, 31, 45, 3, 2);
+        drawFrontWindow(-59, -37, 6, 8, 22, 3, 2);
 
-        // Cửa sổ tầng 1 gian trái
-        const l1X = ox - 60;
-        const l1Y = oy + 6;
-        ctx.strokeRect(l1X, l1Y, 22, 16);
-        ctx.beginPath();
-        ctx.moveTo(l1X + 7, l1Y);
-        ctx.lineTo(l1X + 7, l1Y + 16);
-        ctx.moveTo(l1X + 15, l1Y);
-        ctx.lineTo(l1X + 15, l1Y + 16);
-        ctx.moveTo(l1X, l1Y + 8);
-        ctx.lineTo(l1X + 22, l1Y + 8);
-        ctx.stroke();
+        // Cửa cuốn Garage (y = 2, x: 22..62, z: 0..27)
+        paintFace([p(22, 2, 0), p(62, 2, 0), p(62, 2, 27), p(22, 2, 27)], boardFill, ink, 1.25);
+        for (let r = 1; r <= 3; r++) {
+          const rz = r * 6.5;
+          drawSeg(p(22, 2, rz), p(62, 2, rz), subtleInk, 0.95);
+        }
 
-        // Cửa cuốn gara gian phải
-        const gX = ox + 22;
-        const gY = oy + 6;
-        ctx.strokeRect(gX, gY, 44, 30);
-        ctx.strokeRect(gX + 2, gY + 2, 40, 26);
-        // Các nan ngang cửa cuốn
-        ctx.beginPath();
-        ctx.moveTo(gX + 2, gY + 10);
-        ctx.lineTo(gX + 42, gY + 10);
-        ctx.moveTo(gX + 2, gY + 18);
-        ctx.lineTo(gX + 42, gY + 18);
-        ctx.stroke();
-
-        // Cửa sổ hông garage
-        const gsX = ox + 86;
-        const gsY = oy + 8;
-        ctx.strokeRect(gsX, gsY, 16, 16);
-        ctx.beginPath();
-        ctx.moveTo(gsX + 8, gsY);
-        ctx.lineTo(gsX + 8, gsY + 16);
-        ctx.moveTo(gsX, gsY + 8);
-        ctx.lineTo(gsX + 16, gsY + 8);
-        ctx.stroke();
+        // Cửa sổ hông phải Garage (trên mặt hồi x = 72)
+        paintFace(
+          [p(72, 16, 11), p(72, 34, 11), p(72, 34, 24), p(72, 16, 24)],
+          boardFill,
+          ink,
+          1.15
+        );
+        drawSeg(p(72, 25, 11), p(72, 25, 24), subtleInk, 0.9);
+        drawSeg(p(72, 16, 17.5), p(72, 34, 17.5), subtleInk, 0.9);
       }
 
       // ───────────────────────────────────────────────
-      // LAYER 5: CÂY XANH, CẢNH QUAN & HOÀN THIỆN (Bước 4)
+      // LAYER 5: CÂY XANH & HOÀN THIỆN CẢNH QUAN (Bước 4)
       // ───────────────────────────────────────────────
       if (activeStep >= 4) {
-        // Cây tròn sân vườn bên trái (Garden tree)
-        const tX = ox - 122;
-        const tY = oy + 20;
+        // Cây cảnh quan sân vườn bên trái (-92, 10)
+        const treeBase = p(-92, 10, 0);
+        const treeTop = p(-92, 10, 22);
+        drawSeg(treeBase, p(-92, 10, 11), ink, 1.4);
 
-        // Thân cây đứng
+        ctx.fillStyle = boardFill;
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.moveTo(tX, tY + 12);
-        ctx.lineTo(tX, tY + 26);
+        ctx.arc(treeTop.x, treeTop.y, 11, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
 
-        // Tán cây tròn
-        ctx.beginPath();
-        ctx.arc(tX, tY, 11, 0, Math.PI * 2);
-        ctx.stroke();
+        // Viền cỏ sân vườn gọn gàng bên trái
+        drawSeg(p(-106, 22, 0), p(-68, 22, 0), subtleInk, 1.0);
 
-        // Đường ranh giới cỏ sân vườn
-        ctx.beginPath();
-        ctx.moveTo(ox - 138, oy + 28);
-        ctx.lineTo(ox - 100, oy + 22);
-        ctx.stroke();
-
-        // Ngôi sao lấp lánh hoàn tất trên nóc nhà
-        ctx.font = '12px "JetBrains Mono", monospace';
-        ctx.fillText('✦', ox + 32, oy - 66);
+        // Điểm nhấn hoàn tất trên đỉnh nóc nhà
+        const starPos = p(12, 38, 86);
+        ctx.fillStyle = ink;
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('✦', starPos.x, starPos.y);
       }
 
       ctx.restore();
@@ -439,10 +413,11 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
 
     // ── 3. DRAW MINIMALIST SQUARE BLACKBOARD (CHIẾC BẢNG BẢN VẼ TỐI GIẢN) ──
     const drawSquareBlackboard = (activeBuddy, activeIndex) => {
-      const bWidth = Math.min(width * 0.74, 440);
-      const bHeight = 224;
+      const isCompact = width < 480;
+      const bWidth = Math.min(width * (isCompact ? 0.92 : 0.74), 440);
+      const bHeight = isCompact ? 196 : 224;
       const bx = width * 0.5 - bWidth / 2;
-      const by = 16;
+      const by = isCompact ? 10 : 16;
       const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light';
 
       ctx.save();
@@ -471,16 +446,18 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
       }
 
       // Dòng trên cùng: Số bước & Tiêu đề chuyên môn (Không emoji)
-      ctx.font = '10px "JetBrains Mono", monospace';
+      ctx.font = isCompact ? '9px "JetBrains Mono", monospace' : '10px "JetBrains Mono", monospace';
       ctx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.6)' : 'rgba(255, 255, 255, 0.5)';
       ctx.textAlign = 'left';
-      ctx.fillText(`${activeBuddy.stepNumber} / 05  •  ${activeBuddy.title}`, bx + 16, by + 20);
+      ctx.fillText(`${activeBuddy.stepNumber} / 05  •  ${activeBuddy.title}`, bx + (isCompact ? 12 : 16), by + 20);
 
       ctx.textAlign = 'right';
       ctx.fillStyle = isLight ? '#0F172A' : '#FFFFFF';
       ctx.fillText(
-        isVi ? 'BẢN VẼ: NGÔI NHÀ TƯƠNG LAI' : 'BLUEPRINT: RESIDENTIAL SANCTUARY',
-        bx + bWidth - 16,
+        isCompact
+          ? (isVi ? 'NGÔI NHÀ TƯƠNG LAI' : 'RESIDENTIAL SANCTUARY')
+          : (isVi ? 'BẢN VẼ: NGÔI NHÀ TƯƠNG LAI' : 'BLUEPRINT: RESIDENTIAL SANCTUARY'),
+        bx + bWidth - (isCompact ? 12 : 16),
         by + 20
       );
 
@@ -488,20 +465,26 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
       ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(255, 255, 255, 0.08)';
       ctx.setLineDash([2, 3]);
       ctx.beginPath();
-      ctx.moveTo(bx + 14, by + 28);
-      ctx.lineTo(bx + bWidth - 14, by + 28);
+      ctx.moveTo(bx + 12, by + 28);
+      ctx.lineTo(bx + bWidth - 12, by + 28);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Phần giữa: Bản vẽ ngôi nhà lũy tiến theo từng bước
-      const houseOx = bx + bWidth * 0.5 - 6;
-      const houseOy = by + 130;
+      // Phần giữa: Bản vẽ ngôi nhà lũy tiến theo từng bước (tự co giãn vừa khít bảng trên mobile)
+      const houseOx = bx + bWidth * 0.5 - 4;
+      const houseOy = by + (isCompact ? 120 : 140);
+      const houseScale = Math.min(1, (bWidth - 34) / 280);
+      ctx.save();
+      ctx.translate(houseOx, houseOy);
+      ctx.scale(houseScale, houseScale);
+      ctx.translate(-houseOx, -houseOy);
       drawCollaborativeHouse(houseOx, houseOy, activeIndex);
+      ctx.restore();
 
       // Phần đáy bảng: 5 chấm tiến trình thanh lịch
       const dotY = by + bHeight - 16;
-      const dotSpacing = 14;
-      const dotStartX = bx + 24;
+      const dotSpacing = isCompact ? 12 : 14;
+      const dotStartX = bx + (isCompact ? 18 : 24);
 
       for (let d = 0; d < 5; d++) {
         const dx = dotStartX + d * dotSpacing;
@@ -672,7 +655,9 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      ctx.font = '500 12.5px "JetBrains Mono", system-ui, monospace';
+      ctx.font = width < 480
+        ? '500 10.5px "JetBrains Mono", system-ui, monospace'
+        : '500 12.5px "JetBrains Mono", system-ui, monospace';
 
       // Fixed Anchor: Neo vị trí đầu câu để loại bỏ hoàn toàn rung lắc
       const fullTextWidth = ctx.measureText(activeText).width;
@@ -718,8 +703,11 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
 
       const centerX = width * 0.5;
 
+      const isCompact = width < 480;
+      const agentScale = isCompact ? Math.max(0.68, width / 480) : 1;
+
       // 1. Đường chân trời sàn lớp học
-      const horizonY = 248;
+      const horizonY = isCompact ? 214 : 248;
       drawStudioFloor(horizonY);
 
       // 2. Tính toán agent & bước hiện tại
@@ -735,6 +723,7 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
       studyBuddies.forEach((ag, idx) => {
         const ax = centerX + ag.xRel * width;
         const ay = height * ag.yRel;
+        const drawnSize = ag.size * agentScale;
         const isSpeaking = idx === activeIndex;
 
         // Nhún nhẹ nhàng khi phát biểu
@@ -769,7 +758,7 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
         drawBigAgent({
           x: ax,
           y: ay,
-          size: ag.size,
+          size: drawnSize,
           tilt,
           lookX,
           lookY,
@@ -783,7 +772,7 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
           drawFixedAnchorTypingText({
             agentX: ax,
             agentY: ay + bob,
-            agentSize: ag.size,
+            agentSize: drawnSize,
             beats: ag.beats,
             phaseTick: activePhaseTick
           });
@@ -792,7 +781,7 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
           if (activePhaseTick > 40 && activePhaseTick < 390) {
             const pBeam = ((activePhaseTick - 40) % 90) / 90;
             const beamX = ax + (centerX - ax) * pBeam * 0.7;
-            const beamY = (ay + bob - ag.size / 2 - 32) - pBeam * 50;
+            const beamY = (ay + bob - drawnSize / 2 - 32) - pBeam * 50;
             const sparkAlpha = Math.sin(pBeam * Math.PI) * 0.6;
 
             ctx.save();
@@ -807,14 +796,17 @@ export const CoEvolutionMotion = ({ activeLang = 'vi' }) => {
 
     return attachCanvasMotionLifecycle({
       canvas,
-      getHeight: () => 510,
+      getHeight: () => {
+        const w = canvas.parentElement?.clientWidth || 520;
+        return w < 480 ? 440 : 510;
+      },
       onDraw: drawFrame,
       threshold: 0.08
     });
   }, [isVi]);
 
   return (
-    <div className="w-full h-full min-h-[500px] sm:min-h-[530px] flex items-center justify-center relative select-none">
+    <div className="w-full h-full min-h-[430px] sm:min-h-[520px] flex items-center justify-center relative select-none">
       <canvas
         ref={canvasRef}
         className="w-full h-full block"

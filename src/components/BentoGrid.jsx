@@ -35,17 +35,17 @@ export const BentoGrid = ({ activeLang = 'vi' }) => {
             <span className="text-emerald-400 font-semibold">HOST DISK: UNTOUCHED</span>
           </div>
           <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-            <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200">
-              <span className="block text-[10px] text-slate-500">RAM DIFF</span>
-              <span className="text-slate-200 [html[data-theme='light']_&]:text-slate-800 font-bold text-sm">+12.4 MB</span>
+            <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200 min-w-0">
+              <span className="block text-[10px] text-slate-500 truncate">RAM DIFF</span>
+              <span className="text-slate-200 [html[data-theme='light']_&]:text-slate-800 font-bold text-xs sm:text-sm whitespace-nowrap">+12.4 MB</span>
             </div>
-            <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200">
-              <span className="block text-[10px] text-slate-500">DISK DRIFT</span>
-              <span className="text-emerald-400 font-bold text-sm">0 BYTES</span>
+            <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200 min-w-0">
+              <span className="block text-[10px] text-slate-500 truncate">DISK DRIFT</span>
+              <span className="text-emerald-400 font-bold text-xs sm:text-sm whitespace-nowrap">0 BYTES</span>
             </div>
-            <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200">
-              <span className="block text-[10px] text-slate-500">TEARDOWN</span>
-              <span className="text-cyan-400 font-bold text-sm">3.8 ms</span>
+            <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200 min-w-0">
+              <span className="block text-[10px] text-slate-500 truncate">TEARDOWN</span>
+              <span className="text-cyan-400 font-bold text-xs sm:text-sm whitespace-nowrap">3.8 ms</span>
             </div>
           </div>
         </div>
@@ -169,7 +169,7 @@ export const BentoGrid = ({ activeLang = 'vi' }) => {
             </div>
             <div className="p-2 rounded bg-white/[0.02] [html[data-theme='light']_&]:bg-white border border-white/5 [html[data-theme='light']_&]:border-slate-200">
               <span className="block text-[10px] text-slate-500">IMMUNE</span>
-              <span className="text-amber-400 font-bold text-xs">100% Guard</span>
+              <span className="text-amber-400 [html[data-theme='light']_&]:text-amber-700 font-bold text-xs">100% Guard</span>
             </div>
           </div>
         </div>

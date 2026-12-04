@@ -11,10 +11,12 @@ import logoImg from '../../assets/logos/AevumOS-transparent.webp';
 import earthImg from '../../assets/earth2.webp';
 
 export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) => {
-  const [mode, setMode] = useState('signin'); // 'signin' | 'signup' | 'forgot' | 'profile'
+  const [mode, setMode] = useState('signin'); // 'signin' | 'signup' | 'forgot' | 'otp_verify' | 'profile'
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,6 +43,8 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
       document.body.style.overflow = 'hidden';
       setError('');
       setMessage('');
+      setOtpCode('');
+      setResendCooldown(0);
       if (user) {
         setMode('profile');
         supabase.auth.getSession().then(({ data: { session } }) => {
@@ -63,8 +67,38 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
     };
   }, [isOpen, user]);
 
+  // Countdown timer for OTP resend button
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
 
   if (!isOpen) return null;
+
+  const broadcastDesktopHandoff = (session) => {
+    const desktopNonce = sessionStorage.getItem('aevum_desktop_nonce');
+    if (!desktopNonce || !session) return;
+    const channel = supabase.channel(`auth-handoff:${desktopNonce}`);
+    channel.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        channel.send({
+          type: 'broadcast',
+          event: 'session',
+          payload: {
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+            user: session.user,
+          },
+        });
+        sessionStorage.removeItem('aevum_desktop_nonce');
+        setTimeout(() => channel.unsubscribe(), 5000);
+      }
+    });
+  };
 
   const handleSignIn = async (e) => {
     e.preventDefault();
@@ -89,24 +123,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
       const desktopNonce = sessionStorage.getItem('aevum_desktop_nonce');
       if (desktopNonce) {
         supabase.auth.getSession().then(({ data: { session } }) => {
-          if (session) {
-            const channel = supabase.channel(`auth-handoff:${desktopNonce}`);
-            channel.subscribe((status) => {
-              if (status === 'SUBSCRIBED') {
-                channel.send({
-                  type: 'broadcast',
-                  event: 'session',
-                  payload: {
-                    access_token: session.access_token,
-                    refresh_token: session.refresh_token,
-                    user: session.user,
-                  },
-                });
-                sessionStorage.removeItem('aevum_desktop_nonce');
-                setTimeout(() => channel.unsubscribe(), 5000);
-              }
-            });
-          }
+          broadcastDesktopHandoff(session);
         });
       }
 
@@ -144,6 +161,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
         options: {
           data: {
             full_name: fullName,
+            preferred_lang: activeLang || 'vi',
           },
           emailRedirectTo: window.location.origin
         }
@@ -153,14 +171,96 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
 
       if (data?.user && data.user.identities?.length === 0) {
         setError(isVi ? 'Email này đã được đăng ký.' : 'This email is already registered.');
+      } else if (data?.session) {
+        broadcastDesktopHandoff(data.session);
+        setMessage(isVi ? 'Đăng ký thành công! Đang đăng nhập...' : 'Account created! Signing in...');
+        setTimeout(() => {
+          onClose();
+        }, 900);
       } else {
-        setMessage(isVi 
-          ? 'Đăng ký thành công! Vui lòng kiểm tra email của bạn để xác nhận tài khoản.' 
-          : 'Registration successful! Please check your email to confirm your account.'
+        setOtpCode('');
+        setResendCooldown(60);
+        setMode('otp_verify');
+        setMessage(
+          isVi
+            ? `Mã xác thực 6 chữ số đã được gửi tới ${email}. Vui lòng kiểm tra hộp thư (hoặc thư rác).`
+            : `A 6-digit verification code was sent to ${email}. Please check your inbox or spam folder.`
         );
       }
     } catch (err) {
       setError(err.message || (isVi ? 'Đăng ký thất bại. Vui lòng thử lại.' : 'Registration failed. Please try again.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    const cleanedOtp = otpCode.replace(/\D/g, '').slice(0, 6);
+    if (cleanedOtp.length !== 6) {
+      setError(isVi ? 'Vui lòng nhập đầy đủ mã OTP gồm 6 chữ số.' : 'Please enter the full 6-digit OTP code.');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const { data, error: verifyError } = await supabase.auth.verifyOtp({
+        email,
+        token: cleanedOtp,
+        type: 'signup',
+      });
+
+      if (verifyError) throw verifyError;
+
+      const session = data?.session || (await supabase.auth.getSession()).data?.session;
+      broadcastDesktopHandoff(session);
+
+      setMessage(
+        isVi
+          ? 'Xác thực email thành công! Đang đưa bạn vào hệ thống...'
+          : 'Email verified! Signing you in...'
+      );
+      setTimeout(() => {
+        onClose();
+      }, 900);
+    } catch (err) {
+      setError(
+        err.message ||
+          (isVi ? 'Mã xác thực không đúng hoặc đã hết hạn.' : 'Invalid or expired verification code.')
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (resendCooldown > 0 || !email) return;
+
+    setLoading(true);
+    setError('');
+    setMessage('');
+
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: window.location.origin,
+        },
+      });
+
+      if (resendError) throw resendError;
+      setResendCooldown(60);
+      setMessage(
+        isVi
+          ? `Đã gửi lại mã xác thực tới ${email}.`
+          : `A new verification code was sent to ${email}.`
+      );
+    } catch (err) {
+      setError(err.message || (isVi ? 'Không thể gửi lại mã lúc này.' : 'Failed to resend code.'));
     } finally {
       setLoading(false);
     }
@@ -281,23 +381,16 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 <h2 className="text-2xl font-medium text-white leading-tight tracking-tight font-sans">
                   {mode === 'signin' && (isVi ? 'Không gian Kỹ sư\nAgentic AI.' : 'Next-Gen Agentic\nEngineering.')}
                   {mode === 'signup' && (isVi ? 'Khởi tạo\nBiệt đội Agent.' : 'Forge Your\nAgent Swarm.')}
+                  {mode === 'otp_verify' && (isVi ? 'Xác thực\nDanh tính Email.' : 'Verify Your\nIdentity.')}
                   {mode === 'forgot' && (isVi ? 'Khôi phục\nQuyền truy cập.' : 'Access\nRecovery.')}
                 </h2>
                 <p className="mt-3 text-sm sm:text-base text-slate-300 leading-[1.65] font-normal">
                   {mode === 'signin' && (isVi ? 'Đăng nhập để đồng bộ Living Memory Vault và điều phối mạng lưới AI Agent xuyên suốt dự án.' : 'Sign in to access your Living Memory Vault and orchestrate autonomous AI Agent swarms.')}
                   {mode === 'signup' && (isVi ? 'Mở khóa toàn diện hệ sinh thái Aevum OS — từ cấu trúc Plan tự động đến suy luận đa tác nhân.' : 'Unlock the full Aevum OS ecosystem — from automated plan governance to multi-agent intelligence.')}
+                  {mode === 'otp_verify' && (isVi ? 'Nhập mã OTP 6 chữ số vừa gửi tới email của bạn để kích hoạt ngay tại đây.' : 'Enter the 6-digit OTP sent to your inbox to activate your account inline.')}
                   {mode === 'forgot' && (isVi ? 'Nhận liên kết khôi phục bảo mật để tiếp tục phiên làm việc trên Aevum OS.' : 'Receive a secure reset link to resume your mission on Aevum OS.')}
                 </p>
               </div>
-            </div>
-
-            {/* Bottom Footer Tag */}
-            <div className="relative z-10 flex items-center justify-between text-xs font-mono text-slate-400 uppercase tracking-widest pt-3 border-t border-white/[0.08]">
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                BUILD 2026 · ONLINE
-              </span>
-              <span className="text-slate-400">I2FLABS</span>
             </div>
           </div>
         )}
@@ -308,7 +401,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
           {/* Top Titlebar & Controls */}
           <div className="w-full py-4 px-6 sm:px-8 flex items-center justify-between select-none shrink-0 bg-transparent">
             {/* Segmented Mode Switcher (Sign in / Sign up) */}
-            {!isProfileMode && mode !== 'forgot' ? (
+            {!isProfileMode && mode !== 'forgot' && mode !== 'otp_verify' ? (
               <div className="flex items-center p-1 bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-full">
                 <button
                   type="button"
@@ -336,9 +429,11 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
             ) : (
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white [html[data-theme='light']_&]:text-slate-900 font-mono">
                 <span className="w-2 h-2 rounded-full bg-white [html[data-theme='light']_&]:bg-slate-900" />
-                {isProfileMode 
-                  ? (isVi ? 'Tài khoản người dùng' : 'User Profile') 
-                  : (isVi ? 'Khôi phục mật khẩu' : 'Password Reset')}
+                {isProfileMode
+                  ? (isVi ? 'Tài khoản người dùng' : 'User Profile')
+                  : mode === 'otp_verify'
+                    ? (isVi ? 'Xác thực Email' : 'Verify Email')
+                    : (isVi ? 'Khôi phục mật khẩu' : 'Password Reset')}
               </div>
             )}
 
@@ -361,11 +456,17 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 <h3 className="text-xl sm:text-2xl font-semibold text-white [html[data-theme='light']_&]:text-slate-900 tracking-tight font-sans">
                   {mode === 'signin' && (isVi ? 'Đăng nhập Aevum OS' : 'Sign in to Aevum OS')}
                   {mode === 'signup' && (isVi ? 'Tạo tài khoản mới' : 'Create an Account')}
+                  {mode === 'otp_verify' && (isVi ? 'Nhập mã xác thực 6 số' : 'Enter 6-digit code')}
                   {mode === 'forgot' && (isVi ? 'Đặt lại mật khẩu' : 'Reset your password')}
                 </h3>
                 <p className="text-sm sm:text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 mt-1.5 leading-relaxed">
                   {mode === 'signin' && (isVi ? 'Nhập thông tin đăng nhập của bạn để tiếp tục.' : 'Enter your credentials to access the workspace.')}
                   {mode === 'signup' && (isVi ? 'Điền đầy đủ thông tin để khởi tạo tài khoản kỹ sư.' : 'Fill in your details to start engineering with AI agents.')}
+                  {mode === 'otp_verify' && (
+                    isVi
+                      ? `Nhập mã 6 chữ số chúng tôi đã gửi tới ${email} (hoặc mở link trong email).`
+                      : `Enter the 6-digit code sent to ${email} (or click the link in your email).`
+                  )}
                   {mode === 'forgot' && (isVi ? 'Chúng tôi sẽ gửi liên kết bảo mật để đặt lại mật khẩu.' : 'We will send a secure reset link to your email.')}
                 </p>
               </div>
@@ -449,6 +550,71 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 </div>
               );
             })()}
+
+            {/* ━━━━━━━━━━━ OTP VERIFICATION MODE ━━━━━━━━━━━ */}
+            {mode === 'otp_verify' && (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase tracking-[0.14em] block">
+                    {isVi ? 'Mã xác thực OTP (6 chữ số)' : '6-Digit Verification Code'}
+                  </label>
+                  <div className="relative flex items-center bg-white/[0.03] [html[data-theme='light']_&]:bg-slate-50 border border-white/15 [html[data-theme='light']_&]:border-slate-300 focus-within:border-white/60 [html[data-theme='light']_&]:focus-within:border-slate-900 rounded-xl overflow-hidden transition-colors duration-150">
+                    <ShieldCheck size={16} className="absolute left-3.5 text-slate-400" />
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="••••••"
+                      required
+                      autoFocus
+                      className="w-full min-h-[52px] bg-transparent outline-none text-white [html[data-theme='light']_&]:text-slate-900 placeholder-slate-500 pl-10 pr-4 py-3 text-xl font-bold font-mono tracking-[0.42em] text-center"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading || otpCode.length < 6}
+                  className="w-full min-h-[48px] bg-white hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 [html[data-theme='light']_&]:bg-slate-900 [html[data-theme='light']_&]:hover:bg-black [html[data-theme='light']_&]:text-white py-3.5 px-5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors duration-150 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  {loading ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                      <span>{isVi ? 'Đang xác thực...' : 'Verifying...'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{isVi ? 'Xác nhận & Kích hoạt' : 'Verify & Activate'}</span>
+                      <ArrowRight size={15} />
+                    </>
+                  )}
+                </button>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <button
+                    type="button"
+                    disabled={loading || resendCooldown > 0}
+                    onClick={handleResendOtp}
+                    className="min-h-[44px] text-xs font-mono text-slate-300 hover:text-white disabled:text-slate-500 [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 [html[data-theme='light']_&]:disabled:text-slate-400 transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    {resendCooldown > 0
+                      ? (isVi ? `Gửi lại mã sau ${resendCooldown}s` : `Resend code in ${resendCooldown}s`)
+                      : (isVi ? 'Chưa nhận được mã? Gửi lại' : "Didn't receive code? Resend")}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => { setMode('signup'); setError(''); setMessage(''); }}
+                    className="min-h-[44px] text-xs font-mono text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-500 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer"
+                  >
+                    ← {isVi ? 'Đổi email khác' : 'Use different email'}
+                  </button>
+                </div>
+              </form>
+            )}
 
             {/* ━━━━━━━━━━━ FORGOT PASSWORD MODE ━━━━━━━━━━━ */}
             {mode === 'forgot' && (

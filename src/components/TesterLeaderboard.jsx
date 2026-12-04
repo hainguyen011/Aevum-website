@@ -339,7 +339,7 @@ export function TesterLeaderboard({
             <button
               type="button"
               onClick={() => setFilterMode('points')}
-              className={`px-2.5 py-0.5 rounded-md font-medium transition-all cursor-pointer ${
+              className={`px-3 py-1.5 min-h-[36px] rounded-md font-medium transition-all cursor-pointer ${
                 filterMode === 'points'
                   ? 'bg-white/15 text-white font-semibold [html[data-theme=\'light\']_&]:bg-white [html[data-theme=\'light\']_&]:text-slate-900'
                   : 'text-slate-400 hover:text-white [html[data-theme=\'light\']_&]:text-slate-600'
@@ -350,7 +350,7 @@ export function TesterLeaderboard({
             <button
               type="button"
               onClick={() => setFilterMode('bugs')}
-              className={`px-2.5 py-0.5 rounded-md font-medium transition-all cursor-pointer flex items-center gap-1 ${
+              className={`px-3 py-1.5 min-h-[36px] rounded-md font-medium transition-all cursor-pointer flex items-center gap-1 ${
                 filterMode === 'bugs'
                   ? 'bg-white/15 text-white font-semibold [html[data-theme=\'light\']_&]:bg-white [html[data-theme=\'light\']_&]:text-slate-900'
                   : 'text-slate-400 hover:text-white [html[data-theme=\'light\']_&]:text-slate-600'

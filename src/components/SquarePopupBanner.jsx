@@ -274,10 +274,10 @@ export const SquarePopupBanner = ({ onNavigate, activeLang = 'vi' }) => {
               handleClose();
             }}
             aria-label="Đóng banner"
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/40 hover:bg-black/70 [html[data-theme='light']_&]:bg-black/30 [html[data-theme='light']_&]:hover:bg-black/60 border border-white/20 [html[data-theme='light']_&]:border-white/30 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm active:scale-95"
+            className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-30 w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-black/50 hover:bg-black/75 [html[data-theme='light']_&]:bg-black/35 [html[data-theme='light']_&]:hover:bg-black/65 border border-white/25 [html[data-theme='light']_&]:border-white/30 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-sm active:scale-95"
             title="Đóng (Esc)"
           >
-            <X size={15} />
+            <X size={16} />
           </button>
 
           {/* Slides: Chuyển tiếp ảnh thuần túy Full Image, không có icon, không phần tử text đè lên */}
@@ -318,7 +318,7 @@ export const SquarePopupBanner = ({ onNavigate, activeLang = 'vi' }) => {
 
           {/* Control Indication Dots / Pills Ở Bottom Center (To hơn, Background Transparent, Không dùng box shadow) */}
           {slideCount > 1 && (
-            <div className="absolute bottom-3.5 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 sm:gap-2.5 px-2 py-1 bg-transparent border-none">
+            <div className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 sm:gap-1.5 px-2 py-1 bg-transparent border-none">
               {slides.map((_, i) => (
                 <button
                   key={i}
@@ -328,12 +328,16 @@ export const SquarePopupBanner = ({ onNavigate, activeLang = 'vi' }) => {
                     setCurrentIndex(i);
                   }}
                   aria-label={`Slide ${i + 1}`}
-                  className={`transition-colors duration-300 rounded-full cursor-pointer border-none p-0 outline-none ${
-                    i === currentIndex
-                      ? "w-7 sm:w-9 h-2 sm:h-2.5 bg-white [html[data-theme='light']_&]:bg-slate-900"
-                      : "w-2 sm:w-2.5 h-2 sm:h-2.5 bg-white/45 hover:bg-white/80 [html[data-theme='light']_&]:bg-slate-400 [html[data-theme='light']_&]:hover:bg-slate-600"
-                  }`}
-                />
+                  className="min-h-[36px] px-1.5 flex items-center justify-center cursor-pointer bg-transparent border-none outline-none"
+                >
+                  <span
+                    className={`block transition-all duration-300 rounded-full ${
+                      i === currentIndex
+                        ? "w-7 sm:w-9 h-2 sm:h-2.5 bg-white [html[data-theme='light']_&]:bg-slate-900"
+                        : "w-2 sm:w-2.5 h-2 sm:h-2.5 bg-white/45 hover:bg-white/80 [html[data-theme='light']_&]:bg-slate-400 [html[data-theme='light']_&]:hover:bg-slate-600"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           )}

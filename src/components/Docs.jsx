@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { docsData } from '../data/docsData';
+import { Breadcrumb } from './ui/Breadcrumb';
 import {
   Menu,
   X,
@@ -690,7 +691,7 @@ export const Docs = ({ activeLang = 'vi', onNavigate, initialDocId = null }) => 
               </span>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-lg transition-colors cursor-pointer docs-drawer-close"
+                className="w-11 h-11 flex items-center justify-center rounded-lg transition-colors cursor-pointer docs-drawer-close"
                 aria-label="Đóng bảng điều hướng"
               >
                 <X size={18} />
@@ -774,8 +775,8 @@ export const Docs = ({ activeLang = 'vi', onNavigate, initialDocId = null }) => 
             setSidebarOpen(true);
           }}
           onMouseEnter={() => setIsBtnVisible(true)}
-          className={`lg:hidden sticky top-[76px] ml-4 mt-4 z-30 min-h-[44px] px-4 py-2 rounded-full border border-white/10 [html[data-theme='light']_&]:border-slate-200 bg-[#0C0E14]/90 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md hover:bg-white/10 [html[data-theme='light']_&]:hover:bg-slate-100 text-white [html[data-theme='light']_&]:text-slate-900 transition-all duration-300 cursor-pointer flex items-center gap-2 self-start ${
-            isBtnVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-25 scale-95 hover:opacity-100'
+          className={`lg:hidden sticky top-[76px] ml-4 mt-4 z-30 min-h-[44px] px-4 py-2 rounded-full border border-white/15 [html[data-theme='light']_&]:border-slate-300 bg-[#0C0E14]/92 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md hover:bg-white/10 [html[data-theme='light']_&]:hover:bg-slate-100 text-white [html[data-theme='light']_&]:text-slate-900 shadow-lg transition-all duration-300 cursor-pointer flex items-center gap-2 self-start ${
+            isBtnVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-80 scale-95 hover:opacity-100'
           }`}
           aria-label="Mở danh mục tài liệu"
         >
@@ -788,7 +789,7 @@ export const Docs = ({ activeLang = 'vi', onNavigate, initialDocId = null }) => 
           id="doc-content"
           role="region"
           aria-label="Nội dung tài liệu"
-          className="flex-1 px-6 md:px-12 lg:px-16 py-8 max-w-3xl xl:max-w-4xl w-full relative min-h-[500px]"
+          className="flex-1 px-4 sm:px-6 md:px-12 lg:px-16 py-6 sm:py-8 max-w-3xl xl:max-w-4xl w-full relative min-h-[500px]"
         >
           {translatingContent && (
             <div className="absolute inset-0 bg-[#07090D]/80 [html[data-theme='light']_&]:bg-[#F8FAFC]/85 backdrop-blur-sm z-20 flex flex-col items-center justify-center py-20 text-center font-sans text-sm text-white [html[data-theme='light']_&]:text-slate-900">
@@ -827,38 +828,31 @@ export const Docs = ({ activeLang = 'vi', onNavigate, initialDocId = null }) => 
               className="docs-article animate-fadeIn"
             >
               {/* Semantic Breadcrumb Navigation */}
-              <nav
-                aria-label="Breadcrumb"
-                className="mb-5 flex items-center flex-wrap gap-2 text-xs font-sans text-slate-400 [html[data-theme='light']_&]:text-slate-600"
-              >
-                <a
-                  href="/"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate?.('landing');
-                  }}
-                  className="hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors"
-                >
-                  {activeLang === 'vi' ? 'Trang chủ' : 'Home'}
-                </a>
-                <ChevronRight size={12} className="text-slate-600 [html[data-theme='light']_&]:text-slate-400 shrink-0" />
-                <a
-                  href="/docs"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    selectDoc('gioi-thieu');
-                  }}
-                  className="hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors"
-                >
-                  {activeLang === 'vi' ? 'Tài liệu' : 'Docs'}
-                </a>
-                <ChevronRight size={12} className="text-slate-600 [html[data-theme='light']_&]:text-slate-400 shrink-0" />
-                <span className="text-slate-400 [html[data-theme='light']_&]:text-slate-600 uppercase tracking-wider text-xs font-medium">
-                  {activeRawDoc.category}
-                </span>
-                <ChevronRight size={12} className="text-slate-600 [html[data-theme='light']_&]:text-slate-400 shrink-0" />
-                <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium truncate">{activeRawDoc.title}</span>
-              </nav>
+              <Breadcrumb
+                items={[
+                  {
+                    label: activeLang === 'vi' ? 'Trang chủ' : 'Home',
+                    href: '/',
+                    isBack: true,
+                    onClick: () => onNavigate?.('landing'),
+                  },
+                  {
+                    label: activeLang === 'vi' ? 'Tài liệu' : 'Docs',
+                    href: '/docs',
+                    onClick: () => selectDoc('gioi-thieu'),
+                  },
+                  {
+                    label: activeRawDoc.category,
+                    uppercase: true,
+                  },
+                  {
+                    label: activeRawDoc.title,
+                    active: true,
+                    maxWidthClass: 'max-w-[160px] sm:max-w-xs md:max-w-md',
+                  },
+                ]}
+                className="mb-4 sm:mb-5"
+              />
 
               {/* Minimalist Article Metadata Bar & Reader Controls */}
               <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-7 text-xs font-sans text-slate-400 [html[data-theme='light']_&]:text-slate-600">

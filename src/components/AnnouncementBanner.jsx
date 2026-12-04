@@ -26,10 +26,13 @@ export const AnnouncementBanner = ({ onNavigate, activeLang, isScrolled: propIsS
   }, []);
 
   const badgeText = latestVersion;
+  const mobileMessage = isVi
+    ? 'Ra mắt macOS & Windows'
+    : 'Available on macOS & Windows';
   const mainMessage = isVi
     ? `Bản cập nhật ${latestVersion} đã chính thức phát hành cho macOS & Windows`
     : `Aevum OS ${latestVersion} is now available for macOS & Windows`;
-  const ctaText = isVi ? 'Tải xuống ngay' : 'Download now';
+  const ctaText = isVi ? 'Tải xuống' : 'Download';
 
   useEffect(() => {
     if (propIsScrolled !== undefined) return;
@@ -82,18 +85,21 @@ export const AnnouncementBanner = ({ onNavigate, activeLang, isScrolled: propIsS
       className={`announcement-banner group relative w-full overflow-hidden cursor-pointer select-none transition-[max-height,opacity,padding] duration-300 ease-in-out border-b border-white/[0.08] [html[data-theme='light']_&]:border-slate-200/80 ${
         isScrolled
           ? 'max-h-0 opacity-0 py-0 border-b-transparent pointer-events-none'
-          : 'max-h-12 opacity-100 py-2.5 bg-white/[0.02] hover:bg-white/[0.05] [html[data-theme="light"]_&]:bg-slate-100 [html[data-theme="light"]_&]:hover:bg-slate-200/80 pointer-events-auto'
+          : 'max-h-12 opacity-100 py-1.5 sm:py-2.5 bg-white/[0.02] hover:bg-white/[0.05] [html[data-theme="light"]_&]:bg-slate-100 [html[data-theme="light"]_&]:hover:bg-slate-200/80 pointer-events-auto'
       }`}
       title={isVi ? "Bấm để xem nhật ký cập nhật & tải về" : "Click to view changelog & download"}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center gap-2 sm:gap-3 text-xs sm:text-[13px] font-sans">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-center gap-1.5 sm:gap-3 text-[11px] sm:text-[13px] font-sans">
         {/* Version Badge Pill */}
         <span className="announcement-badge inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/10 text-white border border-white/20 tracking-wide shrink-0 [html[data-theme='light']_&]:bg-slate-200 [html[data-theme='light']_&]:text-slate-800 [html[data-theme='light']_&]:border-slate-300">
           {badgeText}
         </span>
 
         {/* Main Release Message */}
-        <span className="announcement-text text-slate-200/90 [html[data-theme='light']_&]:text-slate-700 font-normal truncate">
+        <span className="announcement-text text-slate-200/90 [html[data-theme='light']_&]:text-slate-700 font-normal truncate sm:hidden">
+          {mobileMessage}
+        </span>
+        <span className="announcement-text text-slate-200/90 [html[data-theme='light']_&]:text-slate-700 font-normal truncate hidden sm:inline">
           {mainMessage}
         </span>
 

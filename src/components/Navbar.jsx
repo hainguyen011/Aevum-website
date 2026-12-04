@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, ChevronDown, Sun, Menu, X, User, LogOut } from 'lucide-react';
+import { Search, ChevronDown, ChevronRight, Sun, Menu, X, User, LogOut } from 'lucide-react';
 import logoImg from '../../assets/logos/AevumOS-transparent.webp';
 import unikornLogo from '../../assets/unikorn-logo.webp';
 import unikornLogoDark from '../../assets/unikorn-logo-dark.webp';
@@ -208,20 +208,20 @@ export const Navbar = ({
       <AnnouncementBanner onNavigate={onNavigate} activeLang={activeLang} isScrolled={isScrolled} />
 
       {/* Main Navbar Top Row - Clean Edge-to-Edge Container */}
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <div className="w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex items-center justify-between h-12 sm:h-16">
         {/* Left Cell: Logo + Main Navigation */}
-        <div className="flex items-center gap-6 xl:gap-8 min-w-0">
+        <div className="flex items-center gap-6 xl:gap-8 shrink-0">
           <a
             href="#"
             onClick={(e) => { e.preventDefault(); onNavigate('landing'); }}
-            className="flex items-center gap-2.5 text-decoration-none group shrink-0"
+            className="flex items-center gap-1.5 sm:gap-2.5 text-decoration-none group shrink-0 min-h-[40px] sm:min-h-[44px]"
           >
             <img
               src={logoImg}
               alt="Aevum OS Logo"
-              className="w-7 h-7 object-contain [html[data-theme='light']_&]:brightness-0 transition-[filter] duration-200"
+              className="w-5 h-5 sm:w-7 sm:h-7 object-contain [html[data-theme='light']_&]:brightness-0 transition-[filter] duration-200 shrink-0"
             />
-            <span className="font-semibold text-lg text-white [html[data-theme='light']_&]:text-slate-900 tracking-wide font-sans whitespace-nowrap">
+            <span className="font-semibold text-[15px] sm:text-lg text-white [html[data-theme='light']_&]:text-slate-900 tracking-wide font-sans whitespace-nowrap">
               Aevum OS
             </span>
           </a>
@@ -286,14 +286,15 @@ export const Navbar = ({
         </div>
 
         {/* Right Cell: Search + Language + Theme + Sign In + Try Aevum Button */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Sleek Adaptive Search Trigger */}
+        <div className="flex items-center gap-0.5 sm:gap-2.5 shrink-0">
+          {/* Sleek Adaptive Search Trigger (Transparent & Compact on Mobile) */}
           <button
             onClick={onOpenSearch}
-            className="flex items-center gap-1.5 sm:gap-2 bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 hover:bg-white/[0.08] [html[data-theme='light']_&]:hover:bg-slate-200 border border-white/10 [html[data-theme='light']_&]:border-slate-300 px-2.5 py-1.5 rounded-md text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 cursor-pointer transition-colors"
+            className="flex items-center justify-center gap-1.5 sm:gap-2 w-9 h-9 sm:w-auto sm:h-9 sm:px-2.5 sm:py-1.5 bg-transparent sm:bg-white/[0.04] [html[data-theme='light']_&]:sm:bg-slate-100 hover:bg-white/[0.06] sm:hover:bg-white/[0.08] [html[data-theme='light']_&]:hover:bg-slate-900/[0.05] [html[data-theme='light']_&]:sm:hover:bg-slate-200 active:scale-95 border border-transparent sm:border-white/10 [html[data-theme='light']_&]:sm:border-slate-300 rounded-md text-slate-300 sm:text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-950 cursor-pointer transition-[background-color,color,transform] duration-150"
             title={isVi ? 'Tìm kiếm (Ctrl+K)' : 'Search (Ctrl+K)'}
+            aria-label={isVi ? 'Tìm kiếm' : 'Search'}
           >
-            <Search size={13} />
+            <Search size={15} className="sm:w-[13px] sm:h-[13px]" />
             <span className="hidden xl:inline text-xs font-sans">
               {isVi ? 'Tìm kiếm...' : 'Search...'}
             </span>
@@ -302,21 +303,22 @@ export const Navbar = ({
             </kbd>
           </button>
 
-          {/* Clean Language Switcher (VI / EN) */}
+          {/* Clean Language Switcher (VI / EN) - Desktop/Tablet topbar; Mobile uses Drawer */}
           <button
             onClick={() => onChangeLang(activeLang === 'vi' ? 'en' : 'vi')}
-            className="px-2 py-1 text-xs font-mono text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer"
+            className="hidden md:inline-flex items-center justify-center px-2 py-1 min-h-[36px] text-xs font-mono text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer"
             title={activeLang === 'vi' ? 'Switch to English' : 'Chuyển sang Tiếng Việt'}
           >
             {activeLang === 'vi' ? 'EN' : 'VI'}
           </button>
 
-          {/* Theme Toggle Button */}
+          {/* Theme Toggle Button - Desktop/Tablet topbar; Mobile uses Drawer */}
           {onToggleTheme && (
             <button
               onClick={onToggleTheme}
-              className="p-1.5 text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer"
+              className="hidden md:inline-flex items-center justify-center w-9 h-9 text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-600 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer"
               title="Toggle Theme"
+              aria-label="Toggle Theme"
             >
               <Sun size={15} />
             </button>
@@ -361,14 +363,14 @@ export const Navbar = ({
             return (
               <button
                 onClick={() => toggleDropdown('profile')}
-                className={`flex items-center self-stretch gap-2.5 text-xs font-mono text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 px-3 sm:px-4 border-l border-r ${isNavbarScrolled
-                  ? 'border-white/10 [html[data-theme=\'light\']_&]:border-slate-200'
+                className={`flex items-center self-center sm:self-stretch gap-1 sm:gap-2.5 text-xs font-mono text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 h-9 sm:h-auto px-1.5 sm:px-4 sm:border-l sm:border-r ${isNavbarScrolled
+                  ? 'sm:border-white/10 [html[data-theme=\'light\']_&]:sm:border-slate-200'
                   : 'border-transparent'
-                  } bg-transparent hover:bg-white/[0.04] [html[data-theme='light']_&]:hover:bg-slate-100/60 transition-colors cursor-pointer group rounded-none`}
+                  } bg-transparent sm:hover:bg-white/[0.04] [html[data-theme='light']_&]:sm:hover:bg-slate-100/60 hover:opacity-80 sm:hover:opacity-100 active:scale-95 transition-[opacity,transform,background-color] duration-150 cursor-pointer group rounded-md sm:rounded-none`}
                 title={isVi ? "Xem tài khoản Aevum" : "View Aevum profile"}
               >
                 {/* Clean Soft Rounded Avatar */}
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-[6px] overflow-hidden flex items-center justify-center shrink-0 border border-white/10 [html[data-theme='light']_&]:border-slate-200">
+                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-[6px] overflow-hidden flex items-center justify-center shrink-0 border border-white/10 [html[data-theme='light']_&]:border-slate-200">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="avatar" className="w-full h-full object-cover" />
                   ) : (
@@ -379,7 +381,7 @@ export const Navbar = ({
                 </div>
 
                 {/* Name & Transparent Member Tier Beneath */}
-                <div className="flex flex-col items-start justify-center leading-none text-left max-w-[110px]">
+                <div className="hidden sm:flex flex-col items-start justify-center leading-none text-left max-w-[110px]">
                   <span className="font-bold uppercase tracking-wider truncate text-white [html[data-theme='light']_&]:text-slate-900 text-xs">
                     {displayName.split(' ')[0]}
                   </span>
@@ -395,11 +397,11 @@ export const Navbar = ({
 
             <button
               onClick={onOpenAuthModal}
-              className="flex items-center gap-1.5 text-xs font-mono text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 px-3 py-1.5 rounded-md hover:bg-white/5 [html[data-theme='light']_&]:hover:bg-slate-100 transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1 sm:gap-1.5 h-9 text-[11px] sm:text-xs font-mono text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 px-2 sm:px-3 rounded-md bg-transparent border border-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-900/[0.05] active:scale-95 transition-colors cursor-pointer whitespace-nowrap"
               title={isVi ? "Đăng nhập tài khoản" : "Sign in to Aevum account"}
             >
-              <User size={13} className="text-slate-400 [html[data-theme='light']_&]:text-slate-600" />
-              <span className="font-medium uppercase tracking-wider text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950">
+              <User size={13.5} className="text-slate-300 sm:text-slate-400 [html[data-theme='light']_&]:text-slate-600 shrink-0 sm:w-[13px] sm:h-[13px]" />
+              <span className="hidden min-[360px]:inline font-medium uppercase tracking-wider text-slate-200 sm:text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950">
                 {isVi ? 'ĐĂNG NHẬP' : 'SIGN IN'}
               </span>
             </button>
@@ -415,14 +417,15 @@ export const Navbar = ({
             </button>
           </div>
 
-          {/* Mobile Hamburger Menu Toggle */}
-          <div className="lg:hidden flex items-center justify-center pl-1">
+          {/* Mobile Hamburger Menu Toggle (Transparent & Compact) */}
+          <div className="lg:hidden flex items-center justify-center">
             <button
               onClick={onToggleMobileMenu}
-              className="flex items-center justify-center w-9 h-9 text-slate-300 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 bg-white/5 hover:bg-white/10 [html[data-theme='light']_&]:bg-slate-100 [html[data-theme='light']_&]:hover:bg-slate-200/80 border border-white/10 [html[data-theme='light']_&]:border-slate-200 rounded-lg transition-colors cursor-pointer"
+              aria-expanded={isMobileMenuOpen}
+              className="flex items-center justify-center w-9 h-9 text-slate-200 hover:text-white [html[data-theme='light']_&]:text-slate-700 [html[data-theme='light']_&]:hover:text-slate-950 bg-transparent hover:bg-white/[0.06] [html[data-theme='light']_&]:hover:bg-slate-900/[0.05] active:scale-95 border border-transparent rounded-md transition-[background-color,color,transform] duration-150 cursor-pointer"
               aria-label="Toggle Mobile Navigation"
             >
-              {isMobileMenuOpen ? <X size={18} className="shrink-0" /> : <Menu size={18} className="shrink-0" />}
+              {isMobileMenuOpen ? <X size={17} className="shrink-0" /> : <Menu size={17} className="shrink-0" />}
             </button>
           </div>
 
@@ -551,99 +554,129 @@ export const Navbar = ({
       {/* ── Profile Dropdown Floating Overlay (Never pushes content down) ── */}
       {user && (
         <div
-          className={`navbar-dropdown-panel absolute top-full left-0 right-0 z-50 overflow-hidden transition-[max-height,opacity,padding] duration-300 ease-out ${dropdownBgClass} ${profileOpen ? 'max-h-48 sm:max-h-24 opacity-100 py-3 sm:py-2.5 pointer-events-auto' : 'max-h-0 opacity-0 py-0 border-b-0 pointer-events-none'
+          className={`navbar-dropdown-panel absolute top-full left-0 right-0 z-50 overflow-hidden transition-[max-height,opacity,padding] duration-300 ease-out ${dropdownBgClass} ${profileOpen ? 'max-h-56 sm:max-h-24 opacity-100 py-3 sm:py-2.5 pointer-events-auto' : 'max-h-0 opacity-0 py-0 border-b-0 pointer-events-none'
             }`}
         >
-          <div className="max-w-6xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3">
-            {/* Avatar + Info -> Click to redirect to Profile Page */}
-            <div
-              onClick={() => {
-                if (onNavigate) {
-                  onNavigate('profile');
-                  closeDropdown();
-                }
-              }}
-              className="flex items-center gap-3 cursor-pointer group/user select-none min-w-0 flex-1"
-              title={isVi ? "Xem trang thông tin cá nhân Profile" : "View Profile Page"}
-            >
-              {(() => {
-                const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture;
-                const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
-                const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+          <div className="max-w-6xl mx-auto px-3.5 sm:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            {/* Top Row (Mobile) / Left (Desktop): Avatar + Info + Mobile Close */}
+            <div className="flex items-start sm:items-center justify-between gap-2 min-w-0 flex-1">
+              <div
+                onClick={() => {
+                  if (onNavigate) {
+                    onNavigate('profile');
+                    closeDropdown();
+                  }
+                }}
+                className="flex items-center gap-2.5 sm:gap-3 cursor-pointer group/user select-none min-w-0 flex-1"
+                title={isVi ? "Xem trang thông tin cá nhân Profile" : "View Profile Page"}
+              >
+                {(() => {
+                  const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture;
+                  const displayName = user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0];
+                  const initials = displayName.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
-                return (
-                  <div className="w-10 h-10 rounded-md bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-300 overflow-hidden flex items-center justify-center shrink-0 group-hover/user:border-white/30 [html[data-theme='light']_&]:group-hover/user:border-slate-400 transition-colors">
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full bg-white/10 [html[data-theme='light']_&]:bg-slate-200 flex items-center justify-center text-white [html[data-theme='light']_&]:text-slate-900 text-xs font-bold font-mono">
-                        {initials}
-                      </div>
-                    )}
+                  return (
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-md bg-white/[0.04] [html[data-theme='light']_&]:bg-slate-100 border border-white/10 [html[data-theme='light']_&]:border-slate-300 overflow-hidden flex items-center justify-center shrink-0 group-hover/user:border-white/30 [html[data-theme='light']_&]:group-hover/user:border-slate-400 transition-colors">
+                      {avatarUrl ? (
+                        <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full bg-white/10 [html[data-theme='light']_&]:bg-slate-200 flex items-center justify-center text-white [html[data-theme='light']_&]:text-slate-900 text-xs font-bold font-mono">
+                          {initials}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+                  <div className="flex items-center gap-x-2 gap-y-0.5 flex-wrap">
+                    <span className="text-xs font-bold text-white [html[data-theme='light']_&]:text-slate-900 group-hover/user:text-slate-200 [html[data-theme='light']_&]:group-hover/user:text-black transition-colors tracking-tight truncate max-w-[180px] sm:max-w-none">
+                      {user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0]}
+                    </span>
+
+                    {/* Minimalist Transparent Membership Tier & Admin Badge (Never orphan '/') */}
+                    <div className="inline-flex items-center gap-1.5 shrink-0">
+                      {(() => {
+                        const dropdownTier = String(
+                          entitlements?.tier ||
+                          (entitlements?.isEnterprise
+                            ? 'enterprise'
+                            : entitlements?.isPioneer
+                              ? 'pioneer'
+                              : entitlements?.isPro
+                                ? 'pro'
+                                : null) ||
+                          userProfile?.membership_tier ||
+                          'community'
+                        ).toLowerCase();
+                        const badgeLabel = (entitlements?.isWaitlist || entitlements?.status === 'beta_waitlist')
+                          ? 'BETA WAITLIST'
+                          : entitlements?.isTrial
+                            ? 'PRO BETA'
+                            : dropdownTier === 'enterprise'
+                              ? 'AEVUM ENTERPRISE'
+                              : dropdownTier === 'pioneer'
+                                ? 'AEVUM PIONEER'
+                                : dropdownTier === 'pro'
+                                  ? 'AEVUM PRO'
+                                  : 'COMMUNITY';
+                        const badgeColor = dropdownTier === 'pioneer'
+                          ? 'text-amber-400 [html[data-theme="light"]_&]:text-amber-600'
+                          : dropdownTier === 'enterprise'
+                            ? 'text-purple-300 [html[data-theme="light"]_&]:text-purple-700'
+                            : 'text-white [html[data-theme="light"]_&]:text-slate-700';
+                        return (
+                          <span className={`text-[10px] font-mono font-bold uppercase tracking-wider select-none whitespace-nowrap ${badgeColor}`}>
+                            {badgeLabel}
+                          </span>
+                        );
+                      })()}
+
+                      {userProfile?.role === 'admin' && (
+                        <>
+                          <span className="text-zinc-600 [html[data-theme='light']_&]:text-zinc-400 text-[10px] select-none">•</span>
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 [html[data-theme='light']_&]:text-zinc-600 select-none whitespace-nowrap">
+                            ADMIN
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
-                );
-              })()}
-
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-bold text-white [html[data-theme='light']_&]:text-slate-900 group-hover/user:text-slate-200 [html[data-theme='light']_&]:group-hover/user:text-black transition-colors tracking-tight truncate">
-                    {user.user_metadata?.full_name || user.user_metadata?.name || user.email.split('@')[0]}
-                  </span>
-
-                  {/* Minimalist Transparent Membership Tier & Admin Badge */}
-                  {(() => {
-                    const dropdownTier = String(
-                      entitlements?.tier ||
-                      (entitlements?.isEnterprise
-                        ? 'enterprise'
-                        : entitlements?.isPioneer
-                          ? 'pioneer'
-                          : entitlements?.isPro
-                            ? 'pro'
-                            : null) ||
-                      userProfile?.membership_tier ||
-                      'community'
-                    ).toLowerCase();
-                    const badgeLabel = (entitlements?.isWaitlist || entitlements?.status === 'beta_waitlist')
-                      ? 'BETA WAITLIST'
-                      : entitlements?.isTrial
-                        ? 'PRO BETA'
-                        : dropdownTier === 'enterprise'
-                          ? 'AEVUM ENTERPRISE'
-                          : dropdownTier === 'pioneer'
-                            ? 'AEVUM PIONEER'
-                            : dropdownTier === 'pro'
-                              ? 'AEVUM PRO'
-                              : 'COMMUNITY';
-                    const badgeColor = dropdownTier === 'pioneer'
-                      ? 'text-amber-400 [html[data-theme="light"]_&]:text-amber-600'
-                      : dropdownTier === 'enterprise'
-                        ? 'text-purple-300 [html[data-theme="light"]_&]:text-purple-700'
-                        : 'text-white [html[data-theme="light"]_&]:text-slate-700';
-                    return (
-                      <span className={`text-[10px] font-mono font-bold uppercase tracking-wider select-none shrink-0 ${badgeColor}`}>
-                        {badgeLabel}
-                      </span>
-                    );
-                  })()}
-
-                  {userProfile?.role === 'admin' && (
-                    <>
-                      <span className="text-zinc-600 [html[data-theme='light']_&]:text-zinc-400 text-xs select-none">/</span>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-400 [html[data-theme='light']_&]:text-zinc-600 select-none shrink-0">
-                        ADMIN
-                      </span>
-                    </>
-                  )}
+                  <p className="text-[10.5px] sm:text-[11px] text-slate-400 [html[data-theme='light']_&]:text-slate-600 group-hover/user:text-slate-300 [html[data-theme='light']_&]:group-hover/user:text-slate-800 transition-colors font-mono truncate max-w-full sm:max-w-xs md:max-w-md m-0">
+                    {user.email}
+                  </p>
                 </div>
-                <p className="text-[10px] sm:text-[11px] text-slate-400 [html[data-theme='light']_&]:text-slate-600 group-hover/user:text-slate-300 [html[data-theme='light']_&]:group-hover/user:text-slate-800 transition-colors font-mono truncate max-w-[180px] sm:max-w-xs md:max-w-md m-0">
-                  {user.email}
-                </p>
               </div>
+
+              {/* Compact Mobile-Only Close X */}
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closeDropdown();
+                }}
+                className="sm:hidden w-8 h-8 flex items-center justify-center rounded-md text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-500 [html[data-theme='light']_&]:hover:text-slate-900 bg-transparent cursor-pointer shrink-0 -mt-1 -mr-1"
+                aria-label="Close profile menu"
+              >
+                <X size={15} />
+              </button>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Actions Bar: Compact Clean Bottom Strip on Mobile, Inline Right on Desktop */}
+            <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t border-white/[0.06] [html[data-theme='light']_&]:border-slate-200/80 sm:border-t-0 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  if (onNavigate) {
+                    onNavigate('profile');
+                    closeDropdown();
+                  }
+                }}
+                className="sm:hidden inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-slate-300 [html[data-theme='light']_&]:text-slate-700 hover:text-white [html[data-theme='light']_&]:hover:text-slate-950 py-1 px-0 bg-transparent border-transparent cursor-pointer"
+              >
+                <span>{isVi ? 'Trang cá nhân' : 'View profile'}</span>
+                <ChevronRight size={12} />
+              </button>
+
               <button
                 onClick={async (e) => {
                   e.stopPropagation();
@@ -651,18 +684,19 @@ export const Navbar = ({
                   await supabase.auth.signOut();
                   closeDropdown();
                 }}
-                className="px-2.5 py-1.5 rounded-sm border border-red-500/30 hover:border-red-400/60 bg-red-500/5 hover:bg-red-500/15 text-red-400 hover:text-red-300 text-[10px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-md sm:rounded-sm border border-transparent sm:border-red-500/30 hover:border-red-400/60 bg-transparent sm:bg-red-500/5 hover:bg-red-500/10 text-red-500 [html[data-theme='light']_&]:text-red-600 hover:text-red-400 text-[10.5px] sm:text-[10px] font-mono font-bold uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0"
                 title={isVi ? 'Đăng xuất tài khoản' : 'Sign out'}
               >
                 <LogOut size={12} className="shrink-0" />
                 <span className="whitespace-nowrap">{isVi ? 'Đăng xuất' : 'Sign Out'}</span>
               </button>
+
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   closeDropdown();
                 }}
-                className="text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-500 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors p-1.5 rounded-md hover:bg-white/5 [html[data-theme='light']_&]:hover:bg-slate-100 cursor-pointer shrink-0"
+                className="hidden sm:flex text-slate-400 hover:text-white [html[data-theme='light']_&]:text-slate-500 [html[data-theme='light']_&]:hover:text-slate-900 transition-colors p-1.5 rounded-md hover:bg-white/5 [html[data-theme='light']_&]:hover:bg-slate-100 cursor-pointer shrink-0"
                 aria-label="Close profile modal"
               >
                 <X size={15} />

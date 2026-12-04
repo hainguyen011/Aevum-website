@@ -7,7 +7,9 @@ import { ReleaseService } from '../services/ReleaseService';
 import { SITE_CONSTANTS } from '../config/siteConstants';
 import { ReaderSidebarLeft } from './ReaderSidebarLeft';
 import { ReaderSidebarRight } from './ReaderSidebarRight';
-import { ExploreCardAtmosphere, getExploreCategoryTheme, ExploreCardSkeleton } from './ExploreCardAtmosphere';
+import { ExploreCardAtmosphere } from './ExploreCardAtmosphere';
+import { ExploreLessonCard } from './ExploreLessonCard';
+import { Breadcrumb } from './ui/Breadcrumb';
 import {
   Menu,
   X,
@@ -22,8 +24,7 @@ import {
   LayoutGrid,
   AlignLeft,
   Type,
-  Clock,
-  Loader2
+  Clock
 } from 'lucide-react';
 
 export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId = null }) => {
@@ -49,10 +50,15 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
       .catch(() => {});
   }, []);
 
-  // Flatten all lessons across curriculum modules
+  // Flatten lesson metadata across curriculum modules (exclude heavy markdown content from grid list)
   const allLessons = useMemo(() => {
     return curriculumModules.flatMap((m) =>
-      m.lessons.map((l) => ({ ...l, moduleId: m.id, moduleTitle: m.title, categoryName: m.categoryName }))
+      m.lessons.map(({ content: _content, ...meta }) => ({
+        ...meta,
+        moduleId: m.id,
+        moduleTitle: m.title,
+        categoryName: m.categoryName
+      }))
     );
   }, []);
 
@@ -184,11 +190,14 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
     return () => window.removeEventListener('keydown', handleGlobalKey);
   }, [sidebarFilterQuery, mobileDrawerOpen]);
 
-  // Auto-hide mobile button on scroll down, show on activity
+  // Auto-hide mobile syllabus button ONLY in reader mode on < 1024px viewports
   useEffect(() => {
+    if (viewMode !== 'reader' || typeof window === 'undefined') return;
+    if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) return;
+
     let timeoutId;
     const handleActivity = () => {
-      setIsMobileBtnVisible(true);
+      setIsMobileBtnVisible((prev) => (prev ? prev : true));
       if (timeoutId) clearTimeout(timeoutId);
       timeoutId = setTimeout(() => setIsMobileBtnVisible(false), 2500);
     };
@@ -202,7 +211,7 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
       window.removeEventListener('touchstart', handleActivity);
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, []);
+  }, [viewMode]);
 
   // Category tab scroll (Grid mode)
   const tabScrollRef = useRef(null);
@@ -388,21 +397,31 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
     }
   }, [viewMode, activeLessonId, activeLesson, isVi]);
 
-  // Reading progress tracker (Top progress rail across top of viewport)
-  const [readingProgress, setReadingProgress] = useState(0);
+  // Zero-reflow GPU-composited reading progress bar via direct DOM transform
+  const progressBarRef = useRef(null);
   useEffect(() => {
-    if (viewMode !== 'reader') return;
+    if (viewMode !== 'reader' || typeof window === 'undefined') return;
+    let rafId = null;
     const updateProgress = () => {
+      rafId = null;
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const scrollY = window.scrollY;
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const percent = Math.min(100, Math.max(0, (scrollY / totalHeight) * 100));
-        setReadingProgress(percent);
+      const ratio = totalHeight > 0 ? Math.min(1, Math.max(0, scrollY / totalHeight)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateProgress);
       }
     };
-    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     updateProgress();
-    return () => window.removeEventListener('scroll', updateProgress);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [activeLessonId, viewMode]);
 
   const GUIDED_TRACKS = useMemo(() => ([
@@ -429,6 +448,16 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
     }
   ]), [isVi]);
 
+  const trackLessonCounts = useMemo(() => {
+    const counts = {};
+    for (const track of GUIDED_TRACKS) {
+      counts[track.id] = allLessons.filter((l) => track.modules.includes(l.moduleId)).length;
+    }
+    return counts;
+  }, [GUIDED_TRACKS, allLessons]);
+
+  const completedSet = useMemo(() => new Set(completedLessons), [completedLessons]);
+
   // Filtered lessons for card grid
   const filteredLessons = useMemo(() => {
     const activeTrackModules = selectedTrack === 'all'
@@ -448,17 +477,15 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
     });
   }, [allLessons, selectedCategory, selectedTrack, GUIDED_TRACKS, searchQuery]);
 
-  // Scroll-to-loading (Progressive Infinite Scroll)
-  const INITIAL_BATCH = 9;
-  const BATCH_INCREMENT = 6;
+  // Scroll-to-loading (Zero-stutter Progressive Batch Reveal)
+  const INITIAL_BATCH = 12;
+  const BATCH_INCREMENT = 12;
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const loadMoreSentinelRef = useRef(null);
 
   // Reset pagination when category, track, or search query changes
   useEffect(() => {
     setVisibleCount(INITIAL_BATCH);
-    setIsLoadingMore(false);
   }, [selectedCategory, selectedTrack, searchQuery]);
 
   // Progressive sliced lessons for performance and infinite scroll
@@ -468,37 +495,39 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
 
   const hasMoreLessons = visibleCount < filteredLessons.length;
 
-  // Trigger load more when sentinel is scrolled into view
+  // Trigger load more smoothly inside rAF when sentinel approaches viewport
   useEffect(() => {
-    if (viewMode !== 'grid') return;
-    if (!hasMoreLessons || isLoadingMore) return;
+    if (viewMode !== 'grid' || !hasMoreLessons) return;
 
     const sentinel = loadMoreSentinelRef.current;
     if (!sentinel) return;
 
     if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
 
+    let rafId = null;
     const observer = new IntersectionObserver(
       (entries) => {
         const [entry] = entries;
-        if (entry && entry.isIntersecting && hasMoreLessons && !isLoadingMore) {
-          setIsLoadingMore(true);
-          setTimeout(() => {
+        if (entry && entry.isIntersecting && rafId === null) {
+          rafId = requestAnimationFrame(() => {
+            rafId = null;
             setVisibleCount((prev) => Math.min(prev + BATCH_INCREMENT, filteredLessons.length));
-            setIsLoadingMore(false);
-          }, 420);
+          });
         }
       },
       {
         root: null,
-        rootMargin: '250px',
-        threshold: 0.05,
+        rootMargin: '450px',
+        threshold: 0.01,
       }
     );
 
     observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [viewMode, hasMoreLessons, isLoadingMore, filteredLessons.length]);
+    return () => {
+      observer.disconnect();
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, [viewMode, hasMoreLessons, filteredLessons.length]);
 
   // Filtered syllabus lessons in reader sidebar
   const filteredSidebarModules = useMemo(() => {
@@ -513,8 +542,8 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
     })).filter((mod) => mod.lessons.length > 0);
   }, [sidebarFilterQuery]);
 
-  // Open a specific lesson in Reader Mode
-  const openLessonReader = (lessonId) => {
+  // Open a specific lesson in Reader Mode (memoized for ExploreLessonCard stability)
+  const openLessonReader = useCallback((lessonId) => {
     setActiveLessonId(lessonId);
     setViewMode('reader');
     setMobileDrawerOpen(false);
@@ -526,7 +555,7 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
-  };
+  }, []);
 
   // Back to Card Grid
   const backToGrid = () => {
@@ -575,17 +604,34 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
     return result;
   }, [activeContent]);
 
-  // Scroll spy for Right Outline (Table of contents)
+  // Scroll spy for Right Outline (cached heading refs — zero getElementById per frame)
   const [activeHeadingId, setActiveHeadingId] = useState('');
+  const headingElementsRef = useRef([]);
+
   useEffect(() => {
-    if (viewMode !== 'reader') return;
+    if (viewMode !== 'reader' || typeof document === 'undefined') {
+      headingElementsRef.current = [];
+      return;
+    }
+    const rafId = requestAnimationFrame(() => {
+      headingElementsRef.current = headings.map((h) => document.getElementById(h.id)).filter(Boolean);
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [headings, viewMode, activeContent]);
+
+  useEffect(() => {
+    if (viewMode !== 'reader' || typeof window === 'undefined') return;
     let ticking = false;
     const handleScroll = () => {
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
-        const headingElements = headings.map((h) => document.getElementById(h.id)).filter(Boolean);
+        let headingElements = headingElementsRef.current;
+        if (headingElements.length === 0 && headings.length > 0) {
+          headingElements = headings.map((h) => document.getElementById(h.id)).filter(Boolean);
+          headingElementsRef.current = headingElements;
+        }
         if (headingElements.length === 0) return;
 
         let currentActive = '';
@@ -624,11 +670,12 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
   return (
     <div className="w-full min-h-[calc(100vh-73px)] bg-[#07090D] [html[data-theme='light']_&]:bg-[#F8FAFC] text-slate-200 [html[data-theme='light']_&]:text-slate-800 era-exploration-root font-sans">
 
-      {/* Top Reading Progress Bar (Monochrome Style) */}
+      {/* Top Reading Progress Bar (Zero-reflow GPU transform) */}
       {viewMode === 'reader' && (
         <div
-          className="fixed top-0 left-0 right-0 h-[2px] bg-white/80 [html[data-theme='light']_&]:bg-slate-700 z-50 transition-all duration-75 pointer-events-none"
-          style={{ width: `${readingProgress}%` }}
+          ref={progressBarRef}
+          className="fixed top-0 left-0 right-0 h-[2px] w-full origin-left bg-white/80 [html[data-theme='light']_&]:bg-slate-700 z-50 pointer-events-none will-change-transform"
+          style={{ transform: 'scaleX(0)' }}
           aria-hidden="true"
         />
       )}
@@ -701,7 +748,8 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
                 {tabCanScrollLeft && (
                   <button
                     onClick={() => scrollTabs(-1)}
-                    className="shrink-0 flex items-center justify-center w-6 h-6 mr-1 rounded text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer z-10 bg-[#07090D] [html[data-theme='light']_&]:bg-[#F8FAFC]"
+                    aria-label="Cuộn danh mục sang trái"
+                    className="shrink-0 flex items-center justify-center w-8 h-8 mr-1 rounded text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer z-10 bg-[#07090D] [html[data-theme='light']_&]:bg-[#F8FAFC]"
                   >
                     <ChevronLeft size={14} />
                   </button>
@@ -709,12 +757,12 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
 
                 <div
                   ref={tabScrollRef}
-                  className="flex items-center gap-0.5 overflow-x-auto no-scrollbar py-0.5 text-xs scroll-smooth flex-1 min-w-0"
+                  className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 text-xs scroll-smooth flex-1 min-w-0"
                 >
                   <button
                     onClick={() => { setSelectedTrack('all'); setSelectedCategory('all'); }}
-                    className={`px-2.5 py-1 rounded text-xs transition-colors whitespace-nowrap cursor-pointer ${selectedCategory === 'all' && selectedTrack === 'all'
-                      ? 'text-white [html[data-theme="light"]_&]:text-slate-900 bg-white/10 [html[data-theme="light"]_&]:bg-slate-200/70'
+                    className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${selectedCategory === 'all' && selectedTrack === 'all'
+                      ? 'text-white [html[data-theme="light"]_&]:text-slate-900 bg-white/10 [html[data-theme="light"]_&]:bg-slate-200/70 font-medium'
                       : 'text-slate-400 [html[data-theme="light"]_&]:text-slate-600 hover:text-white [html[data-theme="light"]_&]:hover:text-slate-900'
                       }`}
                   >
@@ -724,8 +772,8 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
                     <button
                       key={mod.id}
                       onClick={() => { setSelectedTrack('all'); setSelectedCategory(mod.id); }}
-                      className={`px-2.5 py-1 rounded text-xs transition-colors whitespace-nowrap cursor-pointer ${selectedCategory === mod.id
-                        ? 'text-white [html[data-theme="light"]_&]:text-slate-900 bg-white/10 [html[data-theme="light"]_&]:bg-slate-200/70'
+                      className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${selectedCategory === mod.id
+                        ? 'text-white [html[data-theme="light"]_&]:text-slate-900 bg-white/10 [html[data-theme="light"]_&]:bg-slate-200/70 font-medium'
                         : 'text-slate-400 [html[data-theme="light"]_&]:text-slate-600 hover:text-white [html[data-theme="light"]_&]:hover:text-slate-900'
                         }`}
                     >
@@ -737,7 +785,8 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
                 {tabCanScrollRight && (
                   <button
                     onClick={() => scrollTabs(1)}
-                    className="shrink-0 flex items-center justify-center w-6 h-6 ml-1 rounded text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer z-10 bg-[#07090D] [html[data-theme='light']_&]:bg-[#F8FAFC]"
+                    aria-label="Cuộn danh mục sang phải"
+                    className="shrink-0 flex items-center justify-center w-8 h-8 ml-1 rounded text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer z-10 bg-[#07090D] [html[data-theme='light']_&]:bg-[#F8FAFC]"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -746,20 +795,21 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
 
               {/* Search Input */}
               <div className="relative shrink-0 sm:w-56">
-                <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isVi ? 'Tìm bài học...' : 'Search lessons...'}
-                  className="w-full pl-8 pr-7 py-1.5 rounded bg-white/[0.03] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 focus:border-white/30 [html[data-theme='light']_&]:focus:border-slate-400 text-xs text-white [html[data-theme='light']_&]:text-slate-900 placeholder-slate-400 font-sans outline-none transition-colors"
+                  className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-8 py-2 sm:py-1.5 rounded bg-white/[0.03] [html[data-theme='light']_&]:bg-white border border-white/10 [html[data-theme='light']_&]:border-slate-200 focus:border-white/30 [html[data-theme='light']_&]:focus:border-slate-400 text-xs text-white [html[data-theme='light']_&]:text-slate-900 placeholder-slate-400 font-sans outline-none transition-colors"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900"
+                    aria-label="Xóa tìm kiếm"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-slate-400 hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 cursor-pointer"
                   >
-                    <X size={11} />
+                    <X size={12} />
                   </button>
                 )}
               </div>
@@ -771,7 +821,7 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-left">
               {GUIDED_TRACKS.map((track) => {
                 const active = selectedTrack === track.id;
-                const trackCount = allLessons.filter((l) => track.modules.includes(l.moduleId)).length;
+                const trackCount = trackLessonCounts[track.id] || 0;
                 return (
                   <button
                     key={track.id}
@@ -820,94 +870,19 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
             ) : (
               <>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-                  {visibleLessons.map((lesson) => {
-                    const isDone = completedLessons.includes(lesson.id);
-                    const theme = getExploreCategoryTheme(lesson.category);
-
-                    return (
-                      <div
-                        key={lesson.id}
-                        onClick={() => openLessonReader(lesson.id)}
-                        className="group relative flex flex-col justify-between rounded-2xl bg-[#090d14]/75 [html[data-theme='light']_&]:bg-white/85 backdrop-blur-xl shadow-[0_4px_24px_-4px_rgba(0,0,0,0.3)] hover:shadow-[0_12px_32px_-4px_rgba(0,0,0,0.45)] transition-shadow duration-300 cursor-pointer overflow-hidden"
-                      >
-                        {/* ── 1. Grainy Gradient Atmosphere Layer ── */}
-                        <ExploreCardAtmosphere category={lesson.category} />
-
-                        {/* ── 2. Top Specular Hairline Rim Light ── */}
-                        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/25 [html[data-theme='light']_&]:via-slate-300/60 to-transparent pointer-events-none z-10" />
-
-                        {/* ── 3. Main Body Section with Rounded Bottom Border & Overflow Control ── */}
-                        <div className="relative z-10 flex-1 p-6 pb-5 flex flex-col justify-between rounded-b-2xl border-b border-white/[0.08] [html[data-theme='light']_&]:border-slate-900/[0.08] bg-white/[0.015] [html[data-theme='light']_&]:bg-white/60 shadow-[0_2px_8px_rgba(0,0,0,0.02)] overflow-hidden">
-                          <div>
-                            {/* Category & Read Time — Google Sans Flex */}
-                            <div className="flex items-center justify-between text-xs font-sans font-medium text-slate-300 [html[data-theme='light']_&]:text-slate-600 mb-3">
-                              <span className="truncate">{lesson.category}</span>
-                              <span className="shrink-0 text-slate-400 [html[data-theme='light']_&]:text-slate-500 text-xs ml-2">
-                                {lesson.readTime}
-                              </span>
-                            </div>
-
-                            {/* Title — Google Sans Flex, Optical Sizing */}
-                            <h3 className="text-[17px] sm:text-lg font-medium text-white [html[data-theme='light']_&]:text-slate-900 group-hover:text-slate-200 [html[data-theme='light']_&]:group-hover:text-black transition-colors leading-[1.38] line-clamp-2 font-display mb-2.5 tracking-[-0.01em]">
-                              {lesson.title}
-                            </h3>
-
-                            {/* Summary — Iris >= 16px Airy Concise Rhythm */}
-                            <p className="text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 leading-[1.65] line-clamp-2 font-sans font-normal">
-                              {lesson.summary}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* ── 4. Footer Dock Layer ── */}
-                        <div className="relative z-10 px-6 py-3.5 bg-black/20 [html[data-theme='light']_&]:bg-slate-900/[0.025] flex items-center justify-between text-sm transition-colors rounded-b-2xl overflow-hidden">
-                          {/* Author Name */}
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-sans font-medium text-slate-400 [html[data-theme='light']_&]:text-slate-600">
-                              {lesson.author?.name || 'Aevum'}
-                            </span>
-                          </div>
-
-                          {/* Status & CTA Action */}
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            {isDone ? (
-                              <span className="inline-flex items-center gap-1.5 text-xs text-white [html[data-theme='light']_&]:text-slate-900 font-sans font-semibold">
-                                <CheckCircle2 size={14} />
-                                <span>{isVi ? 'Đã học' : 'Done'}</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 text-xs text-slate-300 [html[data-theme='light']_&]:text-slate-600 group-hover:text-white [html[data-theme='light']_&]:group-hover:text-slate-900 font-sans font-medium transition-colors">
-                                <span>{isVi ? 'Khám phá' : 'Read'}</span>
-                                <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform text-slate-400 group-hover:text-white [html[data-theme='light']_&]:group-hover:text-slate-900" />
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {/* ── Skeleton Loading Cards for Seamless UX (Batch of 3) ── */}
-                  {isLoadingMore && (
-                    <>
-                      <ExploreCardSkeleton key="skel-1" />
-                      <ExploreCardSkeleton key="skel-2" />
-                      <ExploreCardSkeleton key="skel-3" />
-                    </>
-                  )}
+                  {visibleLessons.map((lesson) => (
+                    <ExploreLessonCard
+                      key={lesson.id}
+                      lesson={lesson}
+                      isDone={completedSet.has(lesson.id)}
+                      isVi={isVi}
+                      onSelect={openLessonReader}
+                    />
+                  ))}
                 </div>
 
-                {/* ── Scroll-to-Load Sentinel & Progressive Loading Indicator ── */}
-                <div ref={loadMoreSentinelRef} className="pt-8 pb-3 flex flex-col items-center justify-center min-h-[56px]">
-                  {isLoadingMore && (
-                    <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/[0.03] [html[data-theme='light']_&]:bg-slate-900/[0.04] border border-white/10 [html[data-theme='light']_&]:border-slate-200/80 backdrop-blur-md shadow-sm animate-in fade-in duration-200">
-                      <Loader2 size={14} className="text-white [html[data-theme='light']_&]:text-slate-900 animate-spin" />
-                      <span className="text-xs font-sans font-medium text-slate-300 [html[data-theme='light']_&]:text-slate-700">
-                        {isVi ? 'Đang tải thêm bài học...' : 'Loading more lessons...'}
-                      </span>
-                    </div>
-                  )}
-
+                {/* ── Scroll-to-Load Sentinel ── */}
+                <div ref={loadMoreSentinelRef} className="pt-8 pb-3 flex flex-col items-center justify-center min-h-[40px]">
                   {!hasMoreLessons && filteredLessons.length > INITIAL_BATCH && (
                     <div className="flex items-center text-xs font-sans text-slate-400 [html[data-theme='light']_&]:text-slate-500 py-2">
                       <span>{isVi ? `Đã hiển thị toàn bộ ${filteredLessons.length} bài học` : `All ${filteredLessons.length} lessons loaded`}</span>
@@ -1035,7 +1010,7 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
                 e.stopPropagation();
                 setMobileDrawerOpen(true);
               }}
-              className={`lg:hidden sticky top-[76px] ml-4 mt-4 z-30 px-3 py-2 rounded-lg bg-[#07090D]/90 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md text-white [html[data-theme='light']_&]:text-slate-900 border border-white/15 [html[data-theme='light']_&]:border-slate-300 shadow-md flex items-center gap-2 cursor-pointer transition-all duration-300 self-start ${isMobileBtnVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-30 scale-95 hover:opacity-100'
+              className={`lg:hidden sticky top-[76px] ml-4 mt-4 z-30 min-h-[44px] px-4 py-2 rounded-full bg-[#07090D]/92 [html[data-theme='light']_&]:bg-white/95 backdrop-blur-md text-white [html[data-theme='light']_&]:text-slate-900 border border-white/15 [html[data-theme='light']_&]:border-slate-300 shadow-lg flex items-center gap-2 cursor-pointer transition-all duration-300 self-start ${isMobileBtnVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-80 scale-95 hover:opacity-100'
                 }`}
               aria-label="Mở mục lục bài học"
             >
@@ -1043,32 +1018,33 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
               <span className="text-xs font-sans font-medium">{isVi ? 'Mục lục' : 'Menu'}</span>
             </button>
 
-            <article className="w-full max-w-4xl mx-auto px-6 sm:px-10 lg:px-12 py-8 lg:py-10 bg-transparent">
-              {/* Semantic Breadcrumbs (Monochrome Style) */}
-              <nav aria-label="Breadcrumb" className="mb-5 flex items-center flex-wrap gap-2 text-xs font-sans text-slate-400 [html[data-theme='light']_&]:text-slate-500">
-                <a
-                  href="/"
-                  onClick={(e) => { e.preventDefault(); onNavigate?.('landing'); }}
-                  className="hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors"
-                >
-                  {isVi ? 'Trang chủ' : 'Home'}
-                </a>
-                <ChevronRight size={12} className="text-slate-600 shrink-0" />
-                <button
-                  onClick={backToGrid}
-                  className="hover:text-white [html[data-theme='light']_&]:hover:text-slate-900 transition-colors cursor-pointer"
-                >
-                  {isVi ? 'Khám phá' : 'Explore'}
-                </button>
-                <ChevronRight size={12} className="text-slate-600 shrink-0" />
-                <span className="text-slate-400 [html[data-theme='light']_&]:text-slate-500 uppercase tracking-wider text-[11px] font-medium truncate max-w-[200px]">
-                  {activeLesson.category}
-                </span>
-                <ChevronRight size={12} className="text-slate-600 shrink-0" />
-                <span className="text-white [html[data-theme='light']_&]:text-slate-900 font-medium truncate max-w-[240px]">
-                  {activeLesson.title}
-                </span>
-              </nav>
+            <article className="w-full max-w-4xl mx-auto px-4 sm:px-10 lg:px-12 py-6 sm:py-8 lg:py-10 bg-transparent">
+              {/* Semantic Breadcrumbs (Unified Monochrome Standard) */}
+              <Breadcrumb
+                items={[
+                  {
+                    label: isVi ? 'Trang chủ' : 'Home',
+                    href: '/',
+                    isBack: true,
+                    onClick: () => onNavigate?.('landing'),
+                  },
+                  {
+                    label: isVi ? 'Khám phá' : 'Explore',
+                    onClick: backToGrid,
+                  },
+                  {
+                    label: activeLesson.category,
+                    uppercase: true,
+                    maxWidthClass: 'max-w-[120px] sm:max-w-[200px]',
+                  },
+                  {
+                    label: activeLesson.title,
+                    active: true,
+                    maxWidthClass: 'max-w-[150px] sm:max-w-[240px]',
+                  },
+                ]}
+                className="mb-4 sm:mb-5"
+              />
 
               {/* Minimalist Article Metadata Bar & Reader Controls */}
               <header className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-8 text-xs font-sans text-slate-400 [html[data-theme='light']_&]:text-slate-500">
@@ -1221,9 +1197,9 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
                   {prevLesson ? (
                     <button
                       onClick={() => openLessonReader(prevLesson.id)}
-                      className="group relative p-5 rounded-2xl bg-[#090d14]/70 [html[data-theme='light']_&]:bg-white/85 backdrop-blur-xl shadow-md hover:shadow-xl text-left transition-shadow duration-300 cursor-pointer overflow-hidden"
+                      className="group relative p-5 rounded-2xl bg-[#0B0F17] [html[data-theme='light']_&]:bg-white border border-white/[0.08] [html[data-theme='light']_&]:border-slate-200/80 shadow-md hover:shadow-lg text-left transition-shadow duration-200 cursor-pointer overflow-hidden"
                     >
-                      <ExploreCardAtmosphere category={prevLesson.category} />
+                      <ExploreCardAtmosphere />
                       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 [html[data-theme='light']_&]:via-slate-400/20 to-transparent pointer-events-none z-10" />
                       <div className="relative z-10">
                         <div className="flex items-center gap-1.5 text-[11.5px] font-sans font-medium text-slate-400 [html[data-theme='light']_&]:text-slate-500 mb-1.5">
@@ -1240,9 +1216,9 @@ export const EraExploration = ({ activeLang = 'vi', onNavigate, initialLessonId 
                   {nextLesson ? (
                     <button
                       onClick={() => openLessonReader(nextLesson.id)}
-                      className="group relative p-5 rounded-2xl bg-[#090d14]/70 [html[data-theme='light']_&]:bg-white/85 backdrop-blur-xl shadow-md hover:shadow-xl text-right transition-shadow duration-300 cursor-pointer overflow-hidden"
+                      className="group relative p-5 rounded-2xl bg-[#0B0F17] [html[data-theme='light']_&]:bg-white border border-white/[0.08] [html[data-theme='light']_&]:border-slate-200/80 shadow-md hover:shadow-lg text-right transition-shadow duration-200 cursor-pointer overflow-hidden"
                     >
-                      <ExploreCardAtmosphere category={nextLesson.category} />
+                      <ExploreCardAtmosphere />
                       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 [html[data-theme='light']_&]:via-slate-400/20 to-transparent pointer-events-none z-10" />
                       <div className="relative z-10">
                         <div className="flex items-center justify-end gap-1.5 text-[11.5px] font-sans font-medium text-slate-400 [html[data-theme='light']_&]:text-slate-500 mb-1.5">

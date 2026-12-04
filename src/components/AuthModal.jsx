@@ -183,8 +183,8 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
         setMode('otp_verify');
         setMessage(
           isVi
-            ? `Mã xác thực 6 chữ số đã được gửi tới ${email}. Vui lòng kiểm tra hộp thư (hoặc thư rác).`
-            : `A 6-digit verification code was sent to ${email}. Please check your inbox or spam folder.`
+            ? `Mã xác thực OTP đã được gửi tới ${email}. Vui lòng kiểm tra hộp thư (hoặc thư rác).`
+            : `A verification code was sent to ${email}. Please check your inbox or spam folder.`
         );
       }
     } catch (err) {
@@ -196,9 +196,9 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    const cleanedOtp = otpCode.replace(/\D/g, '').slice(0, 6);
-    if (cleanedOtp.length !== 6) {
-      setError(isVi ? 'Vui lòng nhập đầy đủ mã OTP gồm 6 chữ số.' : 'Please enter the full 6-digit OTP code.');
+    const cleanedOtp = otpCode.replace(/\D/g, '').slice(0, 8);
+    if (cleanedOtp.length < 6) {
+      setError(isVi ? 'Vui lòng nhập đầy đủ mã OTP trong email.' : 'Please enter the full OTP code from your email.');
       return;
     }
 
@@ -387,7 +387,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 <p className="mt-3 text-sm sm:text-base text-slate-300 leading-[1.65] font-normal">
                   {mode === 'signin' && (isVi ? 'Đăng nhập để đồng bộ Living Memory Vault và điều phối mạng lưới AI Agent xuyên suốt dự án.' : 'Sign in to access your Living Memory Vault and orchestrate autonomous AI Agent swarms.')}
                   {mode === 'signup' && (isVi ? 'Mở khóa toàn diện hệ sinh thái Aevum OS — từ cấu trúc Plan tự động đến suy luận đa tác nhân.' : 'Unlock the full Aevum OS ecosystem — from automated plan governance to multi-agent intelligence.')}
-                  {mode === 'otp_verify' && (isVi ? 'Nhập mã OTP 6 chữ số vừa gửi tới email của bạn để kích hoạt ngay tại đây.' : 'Enter the 6-digit OTP sent to your inbox to activate your account inline.')}
+                  {mode === 'otp_verify' && (isVi ? 'Nhập mã OTP vừa gửi tới email của bạn để kích hoạt tài khoản ngay tại đây.' : 'Enter the OTP sent to your inbox to activate your account inline.')}
                   {mode === 'forgot' && (isVi ? 'Nhận liên kết khôi phục bảo mật để tiếp tục phiên làm việc trên Aevum OS.' : 'Receive a secure reset link to resume your mission on Aevum OS.')}
                 </p>
               </div>
@@ -456,7 +456,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                 <h3 className="text-xl sm:text-2xl font-semibold text-white [html[data-theme='light']_&]:text-slate-900 tracking-tight font-sans">
                   {mode === 'signin' && (isVi ? 'Đăng nhập Aevum OS' : 'Sign in to Aevum OS')}
                   {mode === 'signup' && (isVi ? 'Tạo tài khoản mới' : 'Create an Account')}
-                  {mode === 'otp_verify' && (isVi ? 'Nhập mã xác thực 6 số' : 'Enter 6-digit code')}
+                  {mode === 'otp_verify' && (isVi ? 'Nhập mã xác thực OTP' : 'Enter verification code')}
                   {mode === 'forgot' && (isVi ? 'Đặt lại mật khẩu' : 'Reset your password')}
                 </h3>
                 <p className="text-sm sm:text-base text-slate-300 [html[data-theme='light']_&]:text-slate-600 mt-1.5 leading-relaxed">
@@ -464,8 +464,8 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                   {mode === 'signup' && (isVi ? 'Điền đầy đủ thông tin để khởi tạo tài khoản kỹ sư.' : 'Fill in your details to start engineering with AI agents.')}
                   {mode === 'otp_verify' && (
                     isVi
-                      ? `Nhập mã 6 chữ số chúng tôi đã gửi tới ${email} (hoặc mở link trong email).`
-                      : `Enter the 6-digit code sent to ${email} (or click the link in your email).`
+                      ? `Nhập mã xác thực chúng tôi vừa gửi tới ${email}.`
+                      : `Enter the verification code we sent to ${email}.`
                   )}
                   {mode === 'forgot' && (isVi ? 'Chúng tôi sẽ gửi liên kết bảo mật để đặt lại mật khẩu.' : 'We will send a secure reset link to your email.')}
                 </p>
@@ -556,7 +556,7 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
               <form onSubmit={handleVerifyOtp} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-mono text-slate-300 [html[data-theme='light']_&]:text-slate-700 uppercase tracking-[0.14em] block">
-                    {isVi ? 'Mã xác thực OTP (6 chữ số)' : '6-Digit Verification Code'}
+                    {isVi ? 'Mã xác thực OTP' : 'Verification Code (OTP)'}
                   </label>
                   <div className="relative flex items-center bg-white/[0.03] [html[data-theme='light']_&]:bg-slate-50 border border-white/15 [html[data-theme='light']_&]:border-slate-300 focus-within:border-white/60 [html[data-theme='light']_&]:focus-within:border-slate-900 rounded-xl overflow-hidden transition-colors duration-150">
                     <ShieldCheck size={16} className="absolute left-3.5 text-slate-400" />
@@ -564,13 +564,13 @@ export const AuthModal = ({ isOpen, onClose, activeLang, user, userProfile }) =>
                       type="text"
                       inputMode="numeric"
                       autoComplete="one-time-code"
-                      maxLength={6}
+                      maxLength={8}
                       value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      placeholder="••••••"
+                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                      placeholder="••••••••"
                       required
                       autoFocus
-                      className="w-full min-h-[52px] bg-transparent outline-none text-white [html[data-theme='light']_&]:text-slate-900 placeholder-slate-500 pl-10 pr-4 py-3 text-xl font-bold font-mono tracking-[0.42em] text-center"
+                      className="w-full min-h-[52px] bg-transparent outline-none text-white [html[data-theme='light']_&]:text-slate-900 placeholder-slate-500 pl-10 pr-4 py-3 text-xl font-bold font-mono tracking-[0.28em] text-center"
                     />
                   </div>
                 </div>
